@@ -23,3 +23,9 @@ Service worker caches only content-addressed assets under assets/optimized on th
 Local production preview: cold startup 906 ms, warm startup 604 ms. These are desktop localhost measurements, not slow-network or real-phone benchmarks. Warm startup reused all 17 scene files / 12,675,462 bytes, with zero scene asset fetches. Clearing the saved scene cache was checked in settings. Final build passes; 20 tests pass. Mobile layout CSS was not changed. Proof: optimized-workshop.png and optimized-canopy.png.
 
 References: https://developer.playcanvas.com/user-manual/gaussian-splatting/building/lod-streaming/ and https://developer.mozilla.org/en-US/docs/Web/API/Cache .
+
+## Hosted verification
+
+Published source 3f51341af4008acda9cf1498118ecbdcd6227d2e. GitHub Actions run 46075376134: build and deploy successful. Live browser: cold interactive 2,406 ms, warm interactive 859 ms. Warm startup reused all 17 asset responses and made zero scene asset fetches. Reported Content-Length totals were 10,469,602 bytes on HTTPS (host compression), versus 12,675,462 raw response bytes in the local preview. These counts exclude engine/app/audio requests and do not claim to measure total network traffic. No hosted console errors/warnings observed. Published bridge-to-workshop traversal and new panorama reviewed. Proof: optimized-canopy-live.png.
+
+To regenerate mesh assets, install @gltf-transform/core@4.3.0, @gltf-transform/functions@4.3.0, @gltf-transform/extensions@4.3.0 and meshoptimizer@0.25.0 under source-assets/optimizer with npm --prefix, then run tools/compress_runtime_meshes.mjs. Blender source export uses tools/export_web_optimization.py through tools/blender_rpc.py, followed by the two documented 25% preview decimations and tools/build_streaming_assets.py. Never decimate world-lod0.ply. All intermediate source assets remain ignored locally.

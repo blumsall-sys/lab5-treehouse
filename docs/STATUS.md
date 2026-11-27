@@ -1,6 +1,6 @@
 # Current loading optimization
 
-See [LOADING_OPTIMIZATION.md](LOADING_OPTIMIZATION.md) for progressive streaming, protected splat counts, new panorama, mesh compression and device cache behavior. 20 regression tests pass.
+See [LOADING_OPTIMIZATION.md](LOADING_OPTIMIZATION.md) for progressive streaming, protected splat counts, new panorama, mesh compression and device cache behavior. 20 regression tests pass. Published source 3f51341; Actions 46075376134 build/deploy successful. Hosted cold/warm startup 2.406s / 0.859s on the test desktop connection; warm startup had zero scene asset fetches.
 
 # Status · 2026-11-27
 
