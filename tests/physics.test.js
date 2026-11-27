@@ -35,3 +35,8 @@ test('retired panorama demos are replaced by explicit private-demo contact links
  assert.ok(projects.every(p=>p.mode!=='panorama'));
  for(const p of projects.filter(p=>p.mode!=='hub')){assert.equal(p.subtitle,'COMING SOON');assert.equal(p.target,'https://www.benlum.ca/contact-me');}
 });
+test('dialogue text retains valid punctuation across Windows and web builds',()=>{
+ const dialogue=JSON.parse(readFileSync(new URL('../public/content/dialogue.json',import.meta.url),'utf8'));
+ for(const node of Object.values(dialogue))assert.ok(!/[\u00e2\u00c3\ufffd]/.test(node.text),node.text);
+ assert.ok(dialogue.intro.text.includes('what’s'));
+});
