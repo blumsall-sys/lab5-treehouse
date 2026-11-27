@@ -8,4 +8,6 @@ Pinned versions: PlayCanvas 2.24.3, Vite 6.4.6, SplatTransform 3.6.0. Temporary 
 
 Local working .blend: source-assets/Lab5_Collision_Reviewed.blend. It contains 15 native proxy meshes, 180 triangles total. Original source .blend untouched. Live Blender recovered after explicit user approval to stop stalled temporary export.
 
-Local validation complete: 6/6 tests, production build, final quantized host appearance, panorama launch/return. Remaining validation: deployment status and production smoke check; mobile/low-power performance. See TEST_LOG.md for limits. Initial 3D payload approximately 65MB; no measured performance target claimed.
+Deployed source commit: 50fc71b98a206a964147cd913176f00d35413202. Public HTTPS URL verified in browser: landing, all four 3D assets loaded, bridge-to-workshop traversal, animated host and interaction prompt. No browser console warnings/errors observed during hosted loading. Gameplay screenshot: docs/gameplay-preview.png.
+
+Validation complete: 6/6 tests, production build, final quantized host appearance, panorama launch/return and production smoke check. Remaining validation: mobile/low-power performance and native browser pointer lock (in-app browser denies it; drag-look fallback verified). See TEST_LOG.md for limits. Initial 3D payload 66,853,379 bytes (about 67MB); no measured performance target claimed.
