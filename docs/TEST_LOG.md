@@ -9,4 +9,5 @@
 - Build and final production checks recorded in STATUS.md.
 - Final quantized host mesh verified visually in browser; no deformation/placement regression observed. Panorama launch and return restore the saved lab pose. Final `npm test`: 6/6; `npm run build`: pass. Build reports a large PlayCanvas bundle warning (2.28MB uncompressed); no build errors.
 - Production smoke check: https://blumsall-sys.github.io/lab5-treehouse/ loads landing and all 3D assets. Walked bridge into workshop on the hosted build, verified opaque animated host and E prompt. No console warnings/errors during hosted loading. Screenshot saved as gameplay-preview.png.
+- During preview teardown, Vite reported G: drive EBUSY on a documentation file watcher. Local dev config now polls and ignores docs/source-assets/.git. Restarted successfully on port 5173. This server-only change does not alter production output.
 - Not claimed: real mobile device QA, Firefox QA, low-power GPU QA, five-minute memory/performance profile, 30Mbps time-to-interactive, all-angle furniture fit. This is a first playable test with conservative authored proxies.
