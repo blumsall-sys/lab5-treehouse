@@ -12,7 +12,8 @@ export class GameAudio {
  }
  load(name){
   if(!this.context)return Promise.reject(Error('Audio awaits a user gesture'));
-  if(!this.buffers.has(name))this.buffers.set(name,this.fetcher(this.url(`assets/audio/${name}.mp3`)).then(r=>{if(!r.ok)throw Error(`${name}: HTTP ${r.status}`);return r.arrayBuffer();}).then(b=>this.context.decodeAudioData(b)).catch(e=>{console.warn('Sound unavailable:',name,e.message);throw e;}));
+  const filename=name==='wind'||name==='footsteps'?`${name}-v2`:name;
+  if(!this.buffers.has(name))this.buffers.set(name,this.fetcher(this.url(`assets/audio/${filename}.mp3`)).then(r=>{if(!r.ok)throw Error(`${name}: HTTP ${r.status}`);return r.arrayBuffer();}).then(b=>this.context.decodeAudioData(b)).catch(e=>{console.warn('Sound unavailable:',name,e.message);throw e;}));
   return this.buffers.get(name);
  }
  setVolume(value){this.volume=Math.max(0,Math.min(1,value));if(this.master)this.master.gain.setTargetAtTime(this.volume,this.context.currentTime,.03);}
