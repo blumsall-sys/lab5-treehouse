@@ -40,3 +40,15 @@ test('dialogue text retains valid punctuation across Windows and web builds',()=
  for(const node of Object.values(dialogue))assert.ok(!/[\u00e2\u00c3\ufffd]/.test(node.text),node.text);
  assert.ok(dialogue.intro.text.includes('what’s'));
 });
+test('interior aisle reaches the far rear windows without the old cross-room barriers',()=>{
+ let p=[0,floorAt(0,-13.5,boxes),-13.5];for(let i=0;i<600;i++){move(p,0,-.02,boxes);p[1]=floorAt(p[0],p[2],boxes);}
+ assert.ok(p[2]<-19.2,`stopped at ${p}`);assert.ok(p[2]>-19.8);assert.ok(!boxes.some(b=>b.id==='COL_BackWorkbench'||b.id==='COL_Back'));
+});
+test('rear floor and perimeter allow the left window bay and stop wall penetration',()=>{
+ let p=[0,floorAt(0,-16.4,boxes),-16.4];for(let i=0;i<250;i++){move(p,-.02,0,boxes);p[1]=floorAt(p[0],p[2],boxes);}
+ assert.ok(p[0]<-4.1);assert.ok(p[0]>-4.7);assert.ok(Number.isFinite(p[1]));
+});
+test('UI has no arrow glyphs and only one contextual interaction control',()=>{
+ for(const f of ['src/main.js','src/style.css','src/playtest-fixes.css','index.html'])assert.ok(!/[\u2190-\u21ff\u2794-\u27bf]/.test(readFileSync(new URL('../'+f,import.meta.url),'utf8')),f);
+ assert.ok(!readFileSync(new URL('../index.html',import.meta.url),'utf8').includes('id="action"'));
+});

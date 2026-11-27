@@ -2,16 +2,24 @@ import * as pc from 'playcanvas';
 import './style.css';
 import './playtest-fixes.css';
 import {floorAt,move,targetAt,EYE} from './physics.js';
+import {GameAudio} from './audio.js';
 const $=s=>document.querySelector(s),canvas=$('#world'),panel=$('#panel');
 const base=import.meta.env.BASE_URL,url=p=>base+p;
+const sounds=new GameAudio(url);
 let state='LANDING',app,camera,world,dialogue,projects,host,hostClips=[],target,ready=false,loading=false;
 let position=[0,.08,.45],yaw=0,pitch=0,velocity=0,accumulator=0,debug=false;
 let conversationView=null;
 const keys=new Set(),touchMove=[0,0],touchLook={};let dragPointer,dragDistance=0;
-let settings={sensitivity:1,invert:false,quality:'balanced'};
+let settings={sensitivity:1,invert:false,quality:'balanced',ambience:true,volume:.65};
 try{settings={...settings,...JSON.parse(localStorage.getItem('lab5-settings')||'{}')}}catch{}
+sounds.setVolume(settings.volume);sounds.setAmbience(settings.ambience);
+document.addEventListener('pointerdown',()=>void sounds.unlock(),{capture:true});
+document.addEventListener('keydown',()=>void sounds.unlock(),{capture:true});
+document.addEventListener('click',e=>{if(e.target.closest('button,a'))sounds.effect('click');},{capture:true});
+document.addEventListener('visibilitychange',()=>sounds.update({outside:ready&&position[2]>-4.4,walking:false,visible:!document.hidden}));
 const coarse=matchMedia('(pointer:coarse)').matches;
 function setState(next){
+ sounds.setWalking(false);
  if(state==='DIALOGUE'&&next!=='DIALOGUE'&&conversationView){({yaw,pitch}=conversationView);conversationView=null;}
  state=next;document.body.dataset.state=next;keys.clear();touchMove.fill(0);dragPointer=null;if(next!=='EXPLORE')document.exitPointerLock?.();
 }
@@ -21,7 +29,7 @@ function modal(title,body,wide=false,close=true,variant=''){
  panel.querySelector('.close')?.addEventListener('click',resume);panel.showModal();
 }
 function resume(){if(!ready){landing();return;}panel.close();setState('EXPLORE');playHost(false);$('#hint').textContent=coarse?'Left stick / Move · Drag / Look':'Click the scene to look around · WASD / Move · E / Interact';}
-function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab <span>↗</span></button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="meta">A first-person experiment · No audio autoplay · Desktop recommended</div>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();}
+function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab </button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="meta">A first-person experiment · No audio autoplay · Desktop recommended</div>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();}
 async function json(path){const r=await fetch(`${url(path)}?v=${__CONTENT_VERSION__}`,{cache:'no-store'});if(!r.ok)throw Error(`${path}: HTTP ${r.status}`);return r.json();}
 function progress(p,text){const bar=$('#load-bar');if(bar)bar.style.width=`${p}%`;if($('#load-detail'))$('#load-detail').textContent=text;}
 async function fetchAsset(path,type,onProgress=()=>{}){
@@ -60,7 +68,7 @@ async function start(){
    else{const e=asset.resource.instantiateRenderEntity();app.root.addChild(e);if(path.includes('host')){host=e;hostClips=asset.resource.animations||[];initHost();}}
    count++;progress(count/files.length*100,`Prepared ${count} of ${files.length} assets`);
   }
-  ready=true;progress(100,'Ready');setState('PAUSE');modal('You’re on the bridge.',`<p>Follow the bridge into the lab. Look at your host or the computer, then press E to interact.</p><button id="begin" class="primary">Start exploring <span>↗</span></button>`);$('#begin').onclick=()=>{resume();lock();};
+  ready=true;progress(100,'Ready');setState('PAUSE');modal('You’re on the bridge.',`<p>Follow the bridge into the lab. Look at your host or the computer, then press E to interact.</p><button id="begin" class="primary">Start exploring </button>`);$('#begin').onclick=()=>{resume();lock();};
  }catch(e){console.error(e);setState('ERROR');modal('The lab couldn’t load.',`<p id="error-text"></p><div class="buttons"><button id="retry" class="primary">Retry</button><button id="fallback">Browse demos</button></div>`);$('#error-text').textContent=e.message;$('#retry').onclick=()=>location.reload();$('#fallback').onclick=()=>directory();}
  finally{loading=false;}
 }
@@ -76,10 +84,11 @@ function playHost(talk){try{host?.anim?.baseLayer.transition(talk?'Talk':'Idle',
 function lock(){if(!coarse&&state==='EXPLORE')canvas.requestPointerLock?.()?.catch?.(()=>{$('#status').textContent='Pointer lock unavailable. Drag to look around.'})}
 const debugEntities=[];
 function buildDebug(){
- for(const b of world.boxes){const e=new pc.Entity(b.id);e.addComponent('render',{type:'box'});e.setPosition(...b.center);e.setLocalScale(...b.size);e.setEulerAngles((b.rotationX||0)*180/Math.PI,0,0);const m=new pc.StandardMaterial();m.diffuse=new pc.Color(b.kind==='floor'?.2:.9,b.kind==='floor'?.8:.4,.3);m.opacity=.24;m.blendType=pc.BLEND_NORMAL;m.depthWrite=false;m.update();e.render.meshInstances.forEach(mi=>mi.material=m);e.enabled=false;app.root.addChild(e);debugEntities.push(e);}
+ for(const b of world.boxes){const e=new pc.Entity(b.id);e.addComponent('render',{type:'box'});e.setPosition(...b.center);e.setLocalScale(...b.size);e.setEulerAngles((b.rotationX||0)*180/Math.PI,(b.rotationY||0)*180/Math.PI,0);const m=new pc.StandardMaterial();m.diffuse=new pc.Color(b.kind==='floor'?.2:.9,b.kind==='floor'?.8:.4,.3);m.opacity=.24;m.blendType=pc.BLEND_NORMAL;m.depthWrite=false;m.update();e.render.meshInstances.forEach(mi=>mi.material=m);e.enabled=false;app.root.addChild(e);debugEntities.push(e);}
 }
 function update(dt){
  if(!world)return;
+ const previous=[position[0],position[2]];
  if(state==='EXPLORE'){
    accumulator=Math.min(accumulator+dt,.1);
    while(accumulator>=1/60){
@@ -93,14 +102,16 @@ function update(dt){
    }
  }
  camera.setPosition(position[0],position[1]+EYE,position[2]);camera.setEulerAngles(pitch,yaw,0);
+ const walked=Math.hypot(position[0]-previous[0],position[2]-previous[1])>.001&&Math.abs(velocity)<.01&&state==='EXPLORE';
+ sounds.update({outside:ready&&position[2]>-4.4,walking:walked,visible:!document.hidden});
  $('#location').textContent=position[2]<-4?'02 / THE WORKSHOP':'01 / THE APPROACH';
  const targets=[{id:'host',label:'E · Talk to your host',center:world.host,size:[1,2.1,.9],collider:'COL_Host'},{id:'terminal',label:'E · Use the computer',center:world.terminal,size:[1.2,1.1,1.1],collider:'COL_CounterWest'}];
  target=state==='EXPLORE'?targetAt(camera.getPosition().toArray(),camera.forward.toArray(),targets,world.boxes):null;
- $('#focus').hidden=!target;$('#action').hidden=!target;if(target)$('#focus').textContent=target.label;
+ $('#focus').hidden=!target;if(target)$('#focus').textContent=target.label;
  if(debug)$('#status').textContent=`${position.map(n=>n.toFixed(2)).join(', ')} · ${Math.round(1/dt)} fps · ${target?.id||'—'}`;
 }
 function reset(){position=[...world.spawn];yaw=0;pitch=0;velocity=0;keys.clear();$('#fade').style.opacity=1;setTimeout(()=>$('#fade').style.opacity=0,300)}
-function interact(){if(state!=='EXPLORE'||!target)return;if(target.id==='host')talk();else directory(true);}
+function interact(playClick=true){if(state!=='EXPLORE'||!target)return;if(playClick)sounds.effect('click');if(target.id==='host')talk();else{sounds.effect('computer');directory(true);}}
 function frameConversation(){
  if(state!=='DIALOGUE')return;
  const portrait=innerWidth<1000&&innerHeight>innerWidth;
@@ -123,7 +134,7 @@ window.addEventListener('resize',frameConversation);
 async function directory(terminal=false){
  setState('DIRECTORY');playHost(false);
  try{projects||=await json('content/projects.json');}catch(e){modal('Directory unavailable',`<p>Reload the page to try again.</p>`);return;}
- modal(terminal?'Lab5 / Desktop':'Choose your next view.',`<p class="eyebrow" style="margin-top:20px">${terminal?'WORKSTATION · DEMO DIRECTORY':'EXPERIMENTS IN SPACE & PRESENCE'}</p><div class="grid">${projects.map((p,i)=>`<article class="card">${p.mode==='hub'?`<img src="${url(p.image)}" alt="${p.title}" loading="lazy" draggable="false">`:`<a class="coming-art" href="${p.target}" target="_blank" rel="noopener noreferrer" aria-label="Coming soon: request a private demonstration"><span>LAB5 / PRIVATE DEMONSTRATION</span><strong>Coming<br>soon.</strong><span>REQUEST A PRIVATE VIEWING ↗</span></a>`}<div class="card-content"><div class="number">0${i+1} / ${p.subtitle}</div><h3>${p.title}</h3><p>${p.summary}</p>${p.mode==='hub'?`<button data-launch="${p.id}" class="primary">Enter world ↗</button>`:`<a class="contact-button" href="${p.target}" target="_blank" rel="noopener noreferrer">Request a private demo ↗</a>`}</div></article>`).join('')}</div><div class="meta">More demos are coming soon. Contact Ben to arrange a private demonstration.</div>`,true);
+ modal(terminal?'Lab5 / Desktop':'Choose your next view.',`<p class="eyebrow" style="margin-top:20px">${terminal?'WORKSTATION · DEMO DIRECTORY':'EXPERIMENTS IN SPACE & PRESENCE'}</p><div class="grid">${projects.map((p,i)=>`<article class="card">${p.mode==='hub'?`<img src="${url(p.image)}" alt="${p.title}" loading="lazy" draggable="false">`:`<a class="coming-art" href="${p.target}" target="_blank" rel="noopener noreferrer" aria-label="Coming soon: request a private demonstration"><span>LAB5 / PRIVATE DEMONSTRATION</span><strong>Coming<br>soon.</strong><span>REQUEST A PRIVATE VIEWING</span></a>`}<div class="card-content"><div class="number">0${i+1} / ${p.subtitle}</div><h3>${p.title}</h3><p>${p.summary}</p>${p.mode==='hub'?`<button data-launch="${p.id}" class="primary">Enter world</button>`:`<a class="contact-button" href="${p.target}" target="_blank" rel="noopener noreferrer">Request a private demo</a>`}</div></article>`).join('')}</div><div class="meta">More demos are coming soon. Contact Ben to arrange a private demonstration.</div>`,true);
  panel.querySelectorAll('[data-launch]').forEach(b=>b.onclick=()=>launch(projects.find(p=>p.id===b.dataset.launch)));
 }
 async function launch(project){
@@ -131,10 +142,11 @@ async function launch(project){
  if(!ready){await start();return;}
  resume();
 }
-function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">Continue exploring</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="meta">No head bob · No motion blur · No audio · Esc closes one layer</div>`);$('#continue').onclick=resume;$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{reset();resume()};$('#quality').value=settings.quality;
+function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">Continue exploring</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><label>Ambience <input id="ambience" type="checkbox" ${settings.ambience?'checked':''}></label><label>Sound volume <input id="volume" type="range" min="0" max="1" step="0.05" value="${settings.volume}"></label><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="meta">No head bob · No motion blur · Esc closes one layer</div>`);$('#continue').onclick=resume;$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{reset();resume()};$('#quality').value=settings.quality;
  const save=()=>{try{localStorage.setItem('lab5-settings',JSON.stringify(settings))}catch{}};
+ $('#ambience').onchange=e=>{settings.ambience=e.target.checked;sounds.setAmbience(settings.ambience);save()};$('#volume').oninput=e=>{settings.volume=Number(e.target.value);sounds.setVolume(settings.volume);save()};
  $('#sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);save()};$('#invert').onchange=e=>{settings.invert=e.target.checked;save()};$('#quality').onchange=e=>{settings.quality=e.target.value;if(app)app.graphicsDevice.maxPixelRatio=settings.quality==='high'?Math.min(devicePixelRatio,2):1;save()};$('#collision').onclick=()=>{debug=!debug;debugEntities.forEach(e=>e.enabled=debug);if(!debug)$('#status').textContent='';pause()};$('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();}
-$('#projects').onclick=()=>directory();$('#menu').onclick=()=>ready?pause():landing();$('#focus').onclick=interact;$('#action').onclick=interact;
+$('#projects').onclick=()=>directory();$('#menu').onclick=()=>ready?pause():landing();$('#focus').onclick=()=>interact(false);
 panel.addEventListener('cancel',e=>{e.preventDefault();if(state==='LOADING')return;resume()});
 window.addEventListener('keydown',e=>{if(e.code==='Escape'){if(state==='EXPLORE')pause();return;}if(state!=='EXPLORE')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)interact();});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();touchMove.fill(0);if(ready&&state==='EXPLORE')pause()});

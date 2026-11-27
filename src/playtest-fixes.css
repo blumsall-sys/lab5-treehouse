@@ -6,12 +6,14 @@ body,button,a,img,canvas,dialog,header,#location,#hint,#status,#touch{
 input,textarea{user-select:text;-webkit-user-select:text}
 a,button{touch-action:manipulation}
 img,a{-webkit-user-drag:none}
+select{appearance:none;-webkit-appearance:none;padding:10px 14px}
 
 .coming-art{display:flex;min-height:180px;aspect-ratio:1.7;flex-direction:column;justify-content:space-between;text-decoration:none;padding:20px;background:radial-gradient(ellipse at 90% 10%,#c19b6740,transparent 65%),linear-gradient(135deg,#304336,#18251e);border-bottom:1px solid #ffffff20}
 .coming-art span{font-size:8px;letter-spacing:1.7px;color:#d7c7ad}
 .coming-art strong{font-family:Manrope,sans-serif;font-size:35px;line-height:1.1;font-weight:500;letter-spacing:-1.5px}
 .contact-button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px;border:1px solid #ffffff30;border-radius:8px;text-decoration:none;font-size:12px;text-align:center}
 .contact-button:hover{background:#ffffff14}
+
 
 /* The scene remains clear so facial animation is visible throughout dialogue. */
 dialog.conversation{position:fixed;left:auto;right:max(24px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);margin:0;width:min(420px,43vw);max-width:none;max-height:calc(100dvh - 140px);padding:28px;background:#18231ff5;backdrop-filter:none}
@@ -36,4 +38,11 @@ body[data-state=DIALOGUE] #hint,body[data-state=DIALOGUE] #location,body[data-st
  header{inset:20px 20px auto}
  .card .coming-art{aspect-ratio:auto;min-height:180px;padding:12px}
  .coming-art strong{font-size:27px}.coming-art span{font-size:7px;letter-spacing:1px}
+}
+/* Desktop only; preserve the approved touch portrait and landscape layouts. */
+@media(min-width:1001px) and (min-height:551px) and (pointer:fine){
+ dialog.conversation{left:44vw;right:auto;width:clamp(500px,38vw,960px);max-width:calc(56vw - 32px);padding:clamp(28px,2vw,48px)}
+ .conversation h2{font-size:clamp(25px,1.6vw,36px)}
+ .conversation p{font-size:clamp(14px,.95vw,19px)}
+ .conversation .choices button{font-size:clamp(14px,1vw,19px);min-height:52px;padding:12px 16px}
 }

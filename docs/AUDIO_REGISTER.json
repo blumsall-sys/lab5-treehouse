@@ -1,0 +1,30 @@
+[
+  {
+    "id": "click",
+    "source": "button-click-1.wav",
+    "duration_seconds": 1.0,
+    "runtime": "public\\assets\\audio\\click.mp3",
+    "bytes": 12896
+  },
+  {
+    "id": "computer",
+    "source": "Computer_120-bpm-click-16b44k.wav",
+    "duration_seconds": 2.0,
+    "runtime": "public\\assets\\audio\\computer.mp3",
+    "bytes": 24927
+  },
+  {
+    "id": "footsteps",
+    "source": "footsteps_sneakers-on-wood.wav",
+    "duration_seconds": 38.82666666666667,
+    "runtime": "public\\assets\\audio\\footsteps.mp3",
+    "bytes": 465979
+  },
+  {
+    "id": "wind",
+    "source": "wind_sfx.wav",
+    "duration_seconds": 63.11469387755102,
+    "runtime": "public\\assets\\audio\\wind.mp3",
+    "bytes": 1005302
+  }
+]

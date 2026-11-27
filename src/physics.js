@@ -1,4 +1,5 @@
 export const RADIUS=.29, HEIGHT=1.75, EYE=1.65;
+function localPoint(p,b){const a=b.rotationY||0,c=Math.cos(a),s=Math.sin(a),x=p[0]-b.center[0],z=p[2]-b.center[2];return [c*x-s*z,p[1]-b.center[1],s*x+c*z];}
 export function floorAt(x,z,boxes){
  let best=-Infinity;
  for(const b of boxes){if(b.kind!=='floor')continue;
@@ -9,10 +10,11 @@ export function floorAt(x,z,boxes){
 }
 export function blocked(x,y,z,boxes,r=RADIUS){return boxes.some(b=>{
  if(b.kind==='floor')return false;
- const [cx,cy,cz]=b.center,[w,h,d]=b.size;
+ const [,cy]=b.center,[w,h,d]=b.size;
  if(y+HEIGHT<=cy-h/2 || y>=cy+h/2)return false;
- const dx=x-Math.max(cx-w/2,Math.min(x,cx+w/2));
- const dz=z-Math.max(cz-d/2,Math.min(z,cz+d/2));
+ const [lx,,lz]=localPoint([x,y,z],b);
+ const dx=lx-Math.max(-w/2,Math.min(lx,w/2));
+ const dz=lz-Math.max(-d/2,Math.min(lz,d/2));
  return dx*dx+dz*dz<r*r;
 });}
 export function move(p,dx,dz,boxes){
@@ -25,9 +27,11 @@ export function move(p,dx,dz,boxes){
  }return p;
 }
 export function rayBox(origin,dir,b,max=Infinity){
+ const a=b.rotationY||0,c=Math.cos(a),s=Math.sin(a);
+ origin=localPoint(origin,b);dir=[c*dir[0]-s*dir[2],dir[1],s*dir[0]+c*dir[2]];
  let lo=0,hi=max;
  for(let i=0;i<3;i++){
-  const min=b.center[i]-b.size[i]/2,maxi=b.center[i]+b.size[i]/2;
+  const min=-b.size[i]/2,maxi=b.size[i]/2;
   if(Math.abs(dir[i])<1e-8){if(origin[i]<min||origin[i]>maxi)return null;continue;}
   let a=(min-origin[i])/dir[i],c=(maxi-origin[i])/dir[i];if(a>c)[a,c]=[c,a];lo=Math.max(lo,a);hi=Math.min(hi,c);if(lo>hi)return null;
  }return lo;

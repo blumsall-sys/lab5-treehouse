@@ -1,5 +1,12 @@
 # Decisions
 
+## Rear windows, desktop dialogue and audio revision
+
+- Rear geometry continues to about Blender Y=19.5–20, beyond the original Y=15.6 rear collider. Removed the old back wall and cross-room workbench proxies, extended sloped support floor, and fitted a segmented rotated-box perimeter to the window bay. Physics/interaction raycasts now handle the same box yaw as Blender/debug visuals.
+- Desktop-only fine-pointer layout at >=1001px wide and >=551px tall uses a wider panel at 44vw from the left, capped inside safe margins. Approved mobile portrait and landscape position/alignment rules and conversation camera framing are unchanged.
+- All UI arrow glyphs removed, including CSS-generated choice arrows. The separate touch Interact button is removed; contextual target prompt remains clickable and keyboard E remains supported.
+- The four supplied WAV files are converted to MP3 runtime copies (~1.51MB total). Wind/footstep loops have short crossfaded seams. Web Audio unlocks on user gestures; wind is audible outdoors with persisted Ambience control, actual grounded displacement gates footsteps, and computer/click effects are one-shot. Volume persists; hidden tabs mute loops. No additional audio services or generated sounds used.
+
 ## Playtest revision · 2026-11-27
 
 - Measured desk-side splat wall at X≈-5.3, replaced straight X=-3.65 wall with an alcove, extended support floor, and aligned west counter to outer wall. Terminal desk still blocks movement while a route reaches its monitor-facing side.

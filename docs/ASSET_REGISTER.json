@@ -1,5 +1,21 @@
 [
   {
+    "path": "public/assets/audio/click.mp3",
+    "bytes": 12896
+  },
+  {
+    "path": "public/assets/audio/computer.mp3",
+    "bytes": 24927
+  },
+  {
+    "path": "public/assets/audio/footsteps.mp3",
+    "bytes": 465979
+  },
+  {
+    "path": "public/assets/audio/wind.mp3",
+    "bytes": 1005302
+  },
+  {
     "path": "public/assets/characters/host.glb",
     "bytes": 22798148
   },

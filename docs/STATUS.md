@@ -1,5 +1,11 @@
 # Status · 2026-11-27
 
+## Current rear-window/audio revision
+
+Implemented all requested desktop/audio/interior changes and single interaction prompt. Current Blender scene: source-assets/Lab5_Rear_Windows_Audio.blend; pre-edit backup: source-assets/Before_Rear_Audio_Revision.blend. 38 proxies, 456 triangles, all QA pass. Rear window access verified in browser and tests. Desktop dialogue widened/moved inward; mobile layouts retain approved placement. Four supplied sounds integrated with ambience and volume settings, movement-driven footsteps, computer startup and clicks. All arrow glyphs removed.
+
+Local checks: 18/18 tests pass; 1920/3840 desktop and portrait/landscape viewport checks pass; no sound loading/decoding warnings. Publishing this revision next. Historical release notes below remain for provenance.
+
 ## Current playtest revision
 
 All five requested fixes implemented and locally verified. Current Blender deliverable: source-assets/Lab5_Playtest_Fixes.blend; backup of unsaved pre-edit state: source-assets/Before_Playtest_Fixes.blend. 24 proxies, 288 triangles. West desk alcove/counter/floor aligned from measured splat wall data; bridge arrival closed with a tree blocker and controller support checks. Exterior panorama is a skybox background. Standalone 360 demo routes removed; coming-soon cards link to the contact page. Responsive conversation camera/panel framing preserves face visibility and restores the previous view on close. Mobile chrome is nonselectable; double-tap zoom is suppressed using touch-action manipulation.

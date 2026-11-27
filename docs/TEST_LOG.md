@@ -1,5 +1,13 @@
 # Test log · 2026-11-27
 
+## Rear-window/audio revision
+
+- 18/18 tests pass: previous regressions plus reaching the rear windows and left rear bay, rotated perimeter blocking, absence of arrow symbols/duplicate interaction button, user-gesture audio gating, outside/inside ambience and toggle behavior, footstep stop states, and computer/click one-shots.
+- Blender QA: 38 proxies / 456 triangles pass independently; accepted global-height warnings reflect their scene placement. Solid and wire multiview sheets inspected.
+- Browser: walked from spawn to rear window boundary, then looked back over the full interior. Dialogue desktop bounds: 1920×1080 panel x=844.8, width=729.6; 3840×2160 x=1689.6, width=960. Both remain inside safe margins and closer to the host.
+- Mobile portrait panel bounds: x=12, width=366 at 390×844. Landscape bounds: x=460.64, width=371.36 at 844×390, unchanged from prior placement. No arrow glyphs and no separate #action button in rendered DOM. Ambience control switches on/off; volume control present. No browser audio fetch/decode warnings or errors observed.
+- Audio behavior unit tests use a mock AudioContext; subjective speaker/headphone loudness balance and real-device mobile audio remain owner playtest items.
+
 ## Playtest fixes
 
 - Initial hosted smoke check exposed browser/CDN cached JSON from the previous release with new JavaScript. Added a SHA-256 content-version query shared across the world, projects and dialogue manifests plus no-store fetches. This prevents cross-release content mismatches for returning visitors.
