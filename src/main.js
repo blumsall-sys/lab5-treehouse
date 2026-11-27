@@ -1,4 +1,5 @@
-import * as pc from 'playcanvas';
+let pc;
+import {prepareAssetCache,clearSceneCache,pruneSceneCache} from './asset-cache.js';
 import './style.css';
 import './playtest-fixes.css';
 import {floorAt,move,targetAt,EYE} from './physics.js';
@@ -8,7 +9,9 @@ const base=import.meta.env.BASE_URL,url=p=>base+p;
 const sounds=new GameAudio(url);
 let state='LANDING',app,camera,world,dialogue,projects,host,hostClips=[],target,ready=false,loading=false;
 let position=[0,.08,.45],yaw=0,pitch=0,velocity=0,accumulator=0,debug=false;
-let conversationView=null;
+let conversationView=null,streamedWorld,runtime;
+const startup={saved:0,fetched:0,savedBytes:0,fetchedBytes:0};
+function reportStartup(){canvas.dataset.startup=JSON.stringify(startup);}
 const keys=new Set(),touchMove=[0,0],touchLook={};let dragPointer,dragDistance=0;
 let settings={sensitivity:1,invert:false,quality:'balanced',ambience:true,volume:.65};
 try{settings={...settings,...JSON.parse(localStorage.getItem('lab5-settings')||'{}')}}catch{}
@@ -28,7 +31,7 @@ function modal(title,body,wide=false,close=true,variant=''){
  panel.innerHTML=`${close?'<button class="close" aria-label="Close">×</button>':''}<h2 id="panel-title">${title}</h2>${body}`;
  panel.querySelector('.close')?.addEventListener('click',resume);panel.showModal();
 }
-function resume(){if(!ready){landing();return;}panel.close();setState('EXPLORE');playHost(false);$('#hint').textContent=coarse?'Left stick / Move · Drag / Look':'Click the scene to look around · WASD / Move · E / Interact';}
+function resume(){if(!ready){landing();return;}if(streamedWorld)streamedWorld.gsplat.lodRangeMin=0;panel.close();setState('EXPLORE');playHost(false);$('#hint').textContent=coarse?'Left stick / Move · Drag / Look':'Click the scene to look around · WASD / Move · E / Interact';}
 function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab </button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="meta">A first-person experiment · No audio autoplay · Desktop recommended</div>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();}
 async function json(path){const r=await fetch(`${url(path)}?v=${__CONTENT_VERSION__}`,{cache:'no-store'});if(!r.ok)throw Error(`${path}: HTTP ${r.status}`);return r.json();}
 function progress(p,text){const bar=$('#load-bar');if(bar)bar.style.width=`${p}%`;if($('#load-detail'))$('#load-detail').textContent=text;}
@@ -43,6 +46,8 @@ async function fetchAsset(path,type,onProgress=()=>{}){
  }finally{clearTimeout(timer);if(blobUrl)URL.revokeObjectURL(blobUrl);}
 }
 async function initEngine(){
+ pc=await import('./engine.js');
+ pc.meshoptInitialize({url:url(runtime.decoder.path)});
  const device=await pc.createGraphicsDevice(canvas,{deviceTypes:['webgl2'],antialias:false,alpha:false,powerPreference:'high-performance'});
  app=new pc.Application(canvas,{graphicsDevice:device});app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);app.setCanvasResolution(pc.RESOLUTION_AUTO);device.maxPixelRatio=settings.quality==='high'?Math.min(devicePixelRatio,2):1;
  app.scene.ambientLight=new pc.Color(.7,.68,.61);app.scene.toneMapping=pc.TONEMAP_LINEAR;
@@ -54,21 +59,42 @@ async function start(){
  if(loading)return;if(ready){resume();return;}loading=true;setState('LOADING');
  modal('The lab is coming into view.',`<p>Preparing the bridge, workshop and your host.</p><div class="progress"><div id="load-bar"></div></div><div id="load-detail" role="status">Opening scene…</div>`,false,false);
  try{
-  [world,dialogue,projects]=await Promise.all([json('content/world.json'),json('content/dialogue.json'),json('content/projects.json')]);
+  const started=performance.now();
+  [world,dialogue,projects,runtime]=await Promise.all([json('content/world.json'),json('content/dialogue.json'),json('content/projects.json'),json('content/runtime.json')]);
+  startup.cache=await prepareAssetCache(base,data=>{startup[data.source]++;startup[data.source+'Bytes']+=data.bytes;reportStartup();});
+  void pruneSceneCache(base,[...runtime.world.files.map(file=>file.path),...['environment','host','terminal','decoder'].map(name=>runtime[name].path)]);
   if(!app)await initEngine();position=[...world.spawn];yaw=world.yaw;buildDebug();
-  let count=0;const files=[[world.environment.asset,'texture'],['assets/world/exterior.sog','gsplat'],['assets/world/interior.sog','gsplat'],['assets/characters/host.glb','container'],['assets/props/terminal.glb','container']];
-  for(const [path,type]of files){
-   const asset=await fetchAsset(path,type,(bytes,total)=>progress((count+(total?bytes/total:0)) /files.length*100,`${path.split('/').pop()} · ${(bytes/1048576).toFixed(1)}${total?' / '+(total/1048576).toFixed(1):''} MB`));
-   if(type==='texture'){
-    asset.resource.projection=pc.TEXTUREPROJECTION_EQUIRECT;
-    app.scene.skybox=pc.EnvLighting.generateSkyboxCubemap(asset.resource,1024);
-    app.scene.skyboxRotation=new pc.Quat().setFromEulerAngles(0,world.environment.yaw,0);
-    app.scene.skyboxIntensity=1;
-   }else if(type==='gsplat'){const e=new pc.Entity(path);e.addComponent('gsplat',{asset});app.root.addChild(e);}
-   else{const e=asset.resource.instantiateRenderEntity();app.root.addChild(e);if(path.includes('host')){host=e;hostClips=asset.resource.animations||[];initHost();}}
-   count++;progress(count/files.length*100,`Prepared ${count} of ${files.length} assets`);
-  }
-  ready=true;progress(100,'Ready');setState('PAUSE');modal('You’re on the bridge.',`<p>Follow the bridge into the lab. Look at your host or the computer, then press E to interact.</p><button id="begin" class="primary">Start exploring </button>`);$('#begin').onclick=()=>{resume();lock();};
+  camera.setPosition(position[0],position[1]+EYE,position[2]);camera.setEulerAngles(pitch,yaw,0);
+  let count=0;
+  const done=label=>{count++;progress(count/4*100,`Prepared ${label} · ${startup.saved?'reusing saved scene files':'loading scene files'}`);};
+  const environment=fetchAsset(runtime.environment.path,'texture').then(asset=>{
+   asset.resource.projection=pc.TEXTUREPROJECTION_EQUIRECT;
+   app.scene.skybox=pc.EnvLighting.generateSkyboxCubemap(asset.resource,coarse?512:1024);
+   app.scene.skyboxRotation=new pc.Quat().setFromEulerAngles(0,world.environment.yaw,0);app.scene.skyboxIntensity=1;done('the canopy');
+  });
+  const meshes=['host','terminal'].map(name=>fetchAsset(runtime[name].path,'container').then(asset=>{
+   const e=asset.resource.instantiateRenderEntity();app.root.addChild(e);
+   if(name==='host'){host=e;hostClips=asset.resource.animations||[];initHost();}done(name==='host'?'your host':'the computer');
+  }));
+  const scenery=new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(Error('The workshop is taking too long to load. Please retry.')),120000);
+   const asset=new pc.Asset('Streamed workshop','gsplat',{url:url(runtime.world.path)});app.assets.add(asset);
+   asset.once('error',e=>reject(Error(`Workshop: ${e}`)));
+   asset.once('load',()=>{
+    streamedWorld=new pc.Entity('Workshop');streamedWorld.addComponent('gsplat',{asset,lodRangeMin:2,lodRangeMax:2});app.root.addChild(streamedWorld);
+    app.scene.gsplat.splatBudget=0;app.scene.gsplat.splatBudgetMode=pc.GSPLAT_BUDGET_LIMIT;streamedWorld.gsplat.lodBaseDistance=runtime.world.fullDetailDistance;streamedWorld.gsplat.lodMultiplier=3;
+    const onFrame=(cam,layer,isReady,loadingCount)=>{
+     if(isReady&&loadingCount===0){clearTimeout(timeout);app.systems.gsplat.off('frame:ready',onFrame);startup.coarseMs=Math.round(performance.now()-started);done('the bridge');resolve();}
+    };
+    app.systems.gsplat.on('frame:ready',onFrame);
+   });app.assets.load(asset);
+  });
+  await Promise.all([environment,...meshes,scenery]);
+  ready=true;startup.interactiveMs=Math.round(performance.now()-started);reportStartup();progress(100,'Ready');setState('PAUSE');
+  modal('You’re on the bridge.',`<p>Follow the bridge into the lab. Nearby detail sharpens as you explore.</p><button id="begin" class="primary">Start exploring </button>`);
+  $('#begin').onclick=()=>{
+   streamedWorld.gsplat.lodRangeMin=0;resume();lock();
+  };
  }catch(e){console.error(e);setState('ERROR');modal('The lab couldn’t load.',`<p id="error-text"></p><div class="buttons"><button id="retry" class="primary">Retry</button><button id="fallback">Browse demos</button></div>`);$('#error-text').textContent=e.message;$('#retry').onclick=()=>location.reload();$('#fallback').onclick=()=>directory();}
  finally{loading=false;}
 }
@@ -142,8 +168,9 @@ async function launch(project){
  if(!ready){await start();return;}
  resume();
 }
-function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">Continue exploring</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><label>Ambience <input id="ambience" type="checkbox" ${settings.ambience?'checked':''}></label><label>Sound volume <input id="volume" type="range" min="0" max="1" step="0.05" value="${settings.volume}"></label><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="meta">No head bob · No motion blur · Esc closes one layer</div>`);$('#continue').onclick=resume;$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{reset();resume()};$('#quality').value=settings.quality;
+function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">Continue exploring</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><label>Ambience <input id="ambience" type="checkbox" ${settings.ambience?'checked':''}></label><label>Sound volume <input id="volume" type="range" min="0" max="1" step="0.05" value="${settings.volume}"></label><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="buttons"><button id="clear-cache">Clear saved scene files</button></div><div class="meta" id="cache-note">Scene files are saved on this device when storage is available. Esc closes one layer.</div>`);$('#continue').onclick=resume;$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{reset();resume()};$('#quality').value=settings.quality;
  const save=()=>{try{localStorage.setItem('lab5-settings',JSON.stringify(settings))}catch{}};
+ $('#clear-cache').onclick=async()=>{await clearSceneCache();$('#cache-note').textContent='Saved scene files cleared. They will download again when needed.'};
  $('#ambience').onchange=e=>{settings.ambience=e.target.checked;sounds.setAmbience(settings.ambience);save()};$('#volume').oninput=e=>{settings.volume=Number(e.target.value);sounds.setVolume(settings.volume);save()};
  $('#sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);save()};$('#invert').onchange=e=>{settings.invert=e.target.checked;save()};$('#quality').onchange=e=>{settings.quality=e.target.value;if(app)app.graphicsDevice.maxPixelRatio=settings.quality==='high'?Math.min(devicePixelRatio,2):1;save()};$('#collision').onclick=()=>{debug=!debug;debugEntities.forEach(e=>e.enabled=debug);if(!debug)$('#status').textContent='';pause()};$('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();}
 $('#projects').onclick=()=>directory();$('#menu').onclick=()=>ready?pause():landing();$('#focus').onclick=()=>interact(false);
@@ -159,6 +186,5 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerId===dragPointer&&state===
 const stick=$('#stick');let stickId;function stickUpdate(e){const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,n=Math.max(40,Math.hypot(x,y));touchMove[0]=x/n;touchMove[1]=y/n;stick.firstElementChild.style.transform=`translate(${x/n*32}px,${y/n*32}px)`;}
 stick.onpointerdown=e=>{if(state!=='EXPLORE')return;stickId=e.pointerId;stick.setPointerCapture(stickId);stickUpdate(e)};stick.onpointermove=e=>{if(e.pointerId===stickId)stickUpdate(e)};stick.onpointerup=stick.onpointercancel=()=>{stickId=null;touchMove.fill(0);stick.firstElementChild.style.transform=''};
 // Read-only diagnostics for reproducible engine/position checks.
-window.lab5Diagnostics=()=>({state,ready,position:[...position],yaw,pitch,target:target?.id,engine:pc.version,backend:app?.graphicsDevice.deviceType,environment:!!app?.scene.skybox,clips:hostClips.map(a=>a.name)});
+window.lab5Diagnostics=()=>({state,ready,position:[...position],yaw,pitch,target:target?.id,engine:pc?.version,backend:app?.graphicsDevice.deviceType,environment:!!app?.scene.skybox,clips:hostClips.map(a=>a.name)});
 landing();
-

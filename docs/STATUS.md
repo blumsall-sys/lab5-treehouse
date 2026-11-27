@@ -1,3 +1,7 @@
+# Current loading optimization
+
+See [LOADING_OPTIMIZATION.md](LOADING_OPTIMIZATION.md) for progressive streaming, protected splat counts, new panorama, mesh compression and device cache behavior. 20 regression tests pass.
+
 # Status · 2026-11-27
 
 ## Current rear-window/audio revision

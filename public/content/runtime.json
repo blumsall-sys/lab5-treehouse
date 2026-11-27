@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "world": {
+    "path": "assets/optimized/world-735a4b1446c2/lod-meta.json",
+    "lodLevels": 3,
+    "fullDetailDistance": 12,
+    "files": [
+      {
+        "path": "assets/optimized/world-735a4b1446c2/lod-meta.json",
+        "bytes": 40087
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_0/means_l.webp",
+        "bytes": 520392
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_0/means_u.webp",
+        "bytes": 178256
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_0/meta.json",
+        "bytes": 10272
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_0/quats.webp",
+        "bytes": 519956
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_0/scales.webp",
+        "bytes": 332360
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_0/sh0.webp",
+        "bytes": 466572
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_1/means_l.webp",
+        "bytes": 399724
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_1/means_u.webp",
+        "bytes": 146568
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_1/meta.json",
+        "bytes": 10274
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_1/quats.webp",
+        "bytes": 391200
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_1/scales.webp",
+        "bytes": 237770
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_1/sh0.webp",
+        "bytes": 356582
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_10/means_l.webp",
+        "bytes": 590656
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_10/means_u.webp",
+        "bytes": 155482
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_10/meta.json",
+        "bytes": 10259
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_10/quats.webp",
+        "bytes": 583248
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_10/scales.webp",
+        "bytes": 321754
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_10/sh0.webp",
+        "bytes": 574828
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_11/means_l.webp",
+        "bytes": 517832
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_11/means_u.webp",
+        "bytes": 123016
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_11/meta.json",
+        "bytes": 10271
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_11/quats.webp",
+        "bytes": 523252
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_11/scales.webp",
+        "bytes": 294314
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_11/sh0.webp",
+        "bytes": 504116
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_12/means_l.webp",
+        "bytes": 499708
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_12/means_u.webp",
+        "bytes": 111990
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_12/meta.json",
+        "bytes": 10264
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_12/quats.webp",
+        "bytes": 540774
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_12/scales.webp",
+        "bytes": 311834
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_12/sh0.webp",
+        "bytes": 517520
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_13/means_l.webp",
+        "bytes": 445316
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_13/means_u.webp",
+        "bytes": 106350
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_13/meta.json",
+        "bytes": 10268
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_13/quats.webp",
+        "bytes": 472884
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_13/scales.webp",
+        "bytes": 278574
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_13/sh0.webp",
+        "bytes": 436210
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_14/means_l.webp",
+        "bytes": 442448
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_14/means_u.webp",
+        "bytes": 114830
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_14/meta.json",
+        "bytes": 10286
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_14/quats.webp",
+        "bytes": 453380
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_14/scales.webp",
+        "bytes": 287784
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_14/sh0.webp",
+        "bytes": 430480
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_15/means_l.webp",
+        "bytes": 450650
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_15/means_u.webp",
+        "bytes": 116272
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_15/meta.json",
+        "bytes": 10292
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_15/quats.webp",
+        "bytes": 449918
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_15/scales.webp",
+        "bytes": 279288
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_15/sh0.webp",
+        "bytes": 433670
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_16/means_l.webp",
+        "bytes": 395340
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_16/means_u.webp",
+        "bytes": 120318
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_16/meta.json",
+        "bytes": 10253
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_16/quats.webp",
+        "bytes": 407178
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_16/scales.webp",
+        "bytes": 257656
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_16/sh0.webp",
+        "bytes": 389636
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_17/means_l.webp",
+        "bytes": 47332
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_17/means_u.webp",
+        "bytes": 20508
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_17/meta.json",
+        "bytes": 10266
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_17/quats.webp",
+        "bytes": 47384
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_17/scales.webp",
+        "bytes": 30448
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_17/sh0.webp",
+        "bytes": 49164
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_2/means_l.webp",
+        "bytes": 518524
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_2/means_u.webp",
+        "bytes": 149726
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_2/meta.json",
+        "bytes": 10263
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_2/quats.webp",
+        "bytes": 528300
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_2/scales.webp",
+        "bytes": 335230
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_2/sh0.webp",
+        "bytes": 471866
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_3/means_l.webp",
+        "bytes": 400588
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_3/means_u.webp",
+        "bytes": 127950
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_3/meta.json",
+        "bytes": 10277
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_3/quats.webp",
+        "bytes": 402920
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_3/scales.webp",
+        "bytes": 246754
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_3/sh0.webp",
+        "bytes": 349520
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_4/means_l.webp",
+        "bytes": 524888
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_4/means_u.webp",
+        "bytes": 125960
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_4/meta.json",
+        "bytes": 10254
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_4/quats.webp",
+        "bytes": 540122
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_4/scales.webp",
+        "bytes": 322766
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_4/sh0.webp",
+        "bytes": 497782
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_5/means_l.webp",
+        "bytes": 396656
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_5/means_u.webp",
+        "bytes": 122952
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_5/meta.json",
+        "bytes": 10275
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_5/quats.webp",
+        "bytes": 388014
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_5/scales.webp",
+        "bytes": 221088
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_5/sh0.webp",
+        "bytes": 362384
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_6/means_l.webp",
+        "bytes": 656168
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_6/means_u.webp",
+        "bytes": 187560
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_6/meta.json",
+        "bytes": 10266
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_6/quats.webp",
+        "bytes": 674066
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_6/scales.webp",
+        "bytes": 393828
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_6/sh0.webp",
+        "bytes": 613358
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_7/means_l.webp",
+        "bytes": 524876
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_7/means_u.webp",
+        "bytes": 167514
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_7/meta.json",
+        "bytes": 10257
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_7/quats.webp",
+        "bytes": 520406
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_7/scales.webp",
+        "bytes": 318636
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_7/sh0.webp",
+        "bytes": 520876
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_8/means_l.webp",
+        "bytes": 511348
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_8/means_u.webp",
+        "bytes": 113040
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_8/meta.json",
+        "bytes": 10268
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_8/quats.webp",
+        "bytes": 518786
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_8/scales.webp",
+        "bytes": 321162
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_8/sh0.webp",
+        "bytes": 482292
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_9/means_l.webp",
+        "bytes": 453882
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_9/means_u.webp",
+        "bytes": 101140
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_9/meta.json",
+        "bytes": 10248
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_9/quats.webp",
+        "bytes": 466302
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_9/scales.webp",
+        "bytes": 254458
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/0_9/sh0.webp",
+        "bytes": 433090
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_0/means_l.webp",
+        "bytes": 443428
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_0/means_u.webp",
+        "bytes": 158388
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_0/meta.json",
+        "bytes": 10313
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_0/quats.webp",
+        "bytes": 458116
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_0/scales.webp",
+        "bytes": 382624
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_0/sh0.webp",
+        "bytes": 451488
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_1/means_l.webp",
+        "bytes": 442944
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_1/means_u.webp",
+        "bytes": 143144
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_1/meta.json",
+        "bytes": 10320
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_1/quats.webp",
+        "bytes": 451108
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_1/scales.webp",
+        "bytes": 380460
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_1/sh0.webp",
+        "bytes": 456134
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_2/means_l.webp",
+        "bytes": 457428
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_2/means_u.webp",
+        "bytes": 107222
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_2/meta.json",
+        "bytes": 10310
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_2/quats.webp",
+        "bytes": 477988
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_2/scales.webp",
+        "bytes": 386778
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_2/sh0.webp",
+        "bytes": 481060
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_3/means_l.webp",
+        "bytes": 401506
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_3/means_u.webp",
+        "bytes": 102750
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_3/meta.json",
+        "bytes": 10310
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_3/quats.webp",
+        "bytes": 425606
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_3/scales.webp",
+        "bytes": 346464
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_3/sh0.webp",
+        "bytes": 430480
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_4/means_l.webp",
+        "bytes": 340132
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_4/means_u.webp",
+        "bytes": 109660
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_4/meta.json",
+        "bytes": 10312
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_4/quats.webp",
+        "bytes": 359864
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_4/scales.webp",
+        "bytes": 292986
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/1_4/sh0.webp",
+        "bytes": 362224
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_0/means_l.webp",
+        "bytes": 396028
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_0/means_u.webp",
+        "bytes": 119970
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_0/meta.json",
+        "bytes": 10331
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_0/quats.webp",
+        "bytes": 412178
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_0/scales.webp",
+        "bytes": 333652
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_0/sh0.webp",
+        "bytes": 404232
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_1/means_l.webp",
+        "bytes": 126630
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_1/means_u.webp",
+        "bytes": 50690
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_1/meta.json",
+        "bytes": 10328
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_1/quats.webp",
+        "bytes": 134830
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_1/scales.webp",
+        "bytes": 106800
+      },
+      {
+        "path": "assets/optimized/world-735a4b1446c2/2_1/sh0.webp",
+        "bytes": 134558
+      }
+    ]
+  },
+  "environment": {
+    "path": "assets/optimized/environment-eb41941940ce.webp",
+    "bytes": 597786
+  },
+  "host": {
+    "path": "assets/optimized/host-2d26a16d6000.glb",
+    "bytes": 7352464,
+    "triangles": 255040,
+    "animations": [
+      "IDLE ACTION",
+      "TALKING ACTION"
+    ]
+  },
+  "terminal": {
+    "path": "assets/optimized/terminal-e138c6437926.glb",
+    "bytes": 2505644,
+    "triangles": 58742,
+    "animations": []
+  },
+  "decoder": {
+    "path": "assets/optimized/meshopt-decoder-4ac97b2c4434.mjs",
+    "bytes": 32483
+  }
+}

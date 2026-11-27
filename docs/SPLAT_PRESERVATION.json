@@ -1,0 +1,31 @@
+{
+  "splats": {
+    "Rustic wooden studio with sunset": {
+      "source": 1802301,
+      "protected": 1802301,
+      "retained": 1802301,
+      "distant_removed": 0
+    },
+    "Sunset View from Treehouse Lodge": {
+      "source": 1683460,
+      "protected": 963298,
+      "retained": 971107,
+      "distant_removed": 712353
+    }
+  },
+  "total_retained": 2773408,
+  "protected_records_sha256": "64bd1e2f06f96badcb78e06cce624a265ef4e8be6a8c3576310b4fe8326bbdb6",
+  "protected_unchanged": true,
+  "protected_bounds_browser": [
+    [
+      -7,
+      -2,
+      -22
+    ],
+    [
+      6,
+      11,
+      3
+    ]
+  ]
+}
