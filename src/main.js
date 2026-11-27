@@ -22,7 +22,7 @@ function modal(title,body,wide=false,close=true,variant=''){
 }
 function resume(){if(!ready){landing();return;}panel.close();setState('EXPLORE');playHost(false);$('#hint').textContent=coarse?'Left stick / Move · Drag / Look':'Click the scene to look around · WASD / Move · E / Interact';}
 function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab <span>↗</span></button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="meta">A first-person experiment · No audio autoplay · Desktop recommended</div>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();}
-async function json(path){const r=await fetch(url(path));if(!r.ok)throw Error(`${path}: HTTP ${r.status}`);return r.json();}
+async function json(path){const r=await fetch(`${url(path)}?v=${__CONTENT_VERSION__}`,{cache:'no-store'});if(!r.ok)throw Error(`${path}: HTTP ${r.status}`);return r.json();}
 function progress(p,text){const bar=$('#load-bar');if(bar)bar.style.width=`${p}%`;if($('#load-detail'))$('#load-detail').textContent=text;}
 async function fetchAsset(path,type,onProgress=()=>{}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);let blobUrl;

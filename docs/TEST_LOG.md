@@ -2,6 +2,8 @@
 
 ## Playtest fixes
 
+- Initial hosted smoke check exposed browser/CDN cached JSON from the previous release with new JavaScript. Added a SHA-256 content-version query shared across the world, projects and dialogue manifests plus no-store fetches. This prevents cross-release content mismatches for returning visitors.
+
 - `npm test`: 10/10 pass. New regressions cover backwards/diagonal tree-end movement, rejection of unsupported steps, a complete path around the desk to the monitor-facing side with line-of-sight interaction, and removal of panorama demo routes in favour of the exact contact URL.
 - `npm run build`: passes. Existing large-engine-bundle advisory remains; no errors.
 - Blender QA: all 24 independent solid proxy meshes pass (288 total triangles), unit scale, no malformed geometry. Global ground-offset warnings accepted for positioned scene parts. Updated solid/wire multiview sheets inspected.
