@@ -4,7 +4,9 @@
 
 All five requested fixes implemented and locally verified. Current Blender deliverable: source-assets/Lab5_Playtest_Fixes.blend; backup of unsaved pre-edit state: source-assets/Before_Playtest_Fixes.blend. 24 proxies, 288 triangles. West desk alcove/counter/floor aligned from measured splat wall data; bridge arrival closed with a tree blocker and controller support checks. Exterior panorama is a skybox background. Standalone 360 demo routes removed; coming-soon cards link to the contact page. Responsive conversation camera/panel framing preserves face visibility and restores the previous view on close. Mobile chrome is nonselectable; double-tap zoom is suppressed using touch-action manipulation.
 
-Validation: 10/10 regression tests; production build passes; desktop desk-front walkthrough and portrait/landscape dialogue layout checks complete. Awaiting publication/smoke check for this revision. Historical initial-release notes below remain for provenance.
+Validation: 11/11 regression tests; production build passes; desktop desk-front walkthrough and portrait/landscape dialogue layout checks complete. Hosted verification also confirmed the canopy skybox and coming-soon contact links. A returning-visitor cache mismatch found during publication was fixed by hashing/versioning all content manifest URLs. A Windows punctuation encoding issue found in the hosted greeting was corrected and covered by a regression test. Historical initial-release notes below remain for provenance.
+
+Published source: 2b69463c1ca30b38b52a21dd11cbfea7afdcedff. GitHub Actions run 46048568289: build and deploy both successful. Public URL: https://blumsall-sys.github.io/lab5-treehouse/ . Current working tree includes local/hosted screenshots and test records. No source photo or supplied recording was published.
 
 Working directory: Lab5_Prototype 2.0. Branch: main. Target: https://github.com/blumsall-sys/lab5-treehouse . Pages: https://blumsall-sys.github.io/lab5-treehouse/ .
 

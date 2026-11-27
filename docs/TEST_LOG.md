@@ -3,8 +3,9 @@
 ## Playtest fixes
 
 - Initial hosted smoke check exposed browser/CDN cached JSON from the previous release with new JavaScript. Added a SHA-256 content-version query shared across the world, projects and dialogue manifests plus no-store fetches. This prevents cross-release content mismatches for returning visitors.
+- Final published source 2b69463, Actions run 46048568289: build/test and Pages deployment jobs all successful. Hosted canopy background, conversation framing and corrected contact cards verified. A malformed apostrophe in the first greeting was fixed and added to the regression suite.
 
-- `npm test`: 10/10 pass. New regressions cover backwards/diagonal tree-end movement, rejection of unsupported steps, a complete path around the desk to the monitor-facing side with line-of-sight interaction, and removal of panorama demo routes in favour of the exact contact URL.
+- `npm test`: 11/11 pass. New regressions cover backwards/diagonal tree-end movement, rejection of unsupported steps, a complete path around the desk to the monitor-facing side with line-of-sight interaction, removal of panorama demo routes in favour of the exact contact URL, and valid dialogue punctuation across Windows/web builds.
 - `npm run build`: passes. Existing large-engine-bundle advisory remains; no errors.
 - Blender QA: all 24 independent solid proxy meshes pass (288 total triangles), unit scale, no malformed geometry. Global ground-offset warnings accepted for positioned scene parts. Updated solid/wire multiview sheets inspected.
 - Browser: walked into the west alcove, around the workstation and used E from the front of the monitor. Desktop dialogue keeps host face clear. Portrait 390×844 uses a bottom sheet; landscape 844×390 uses a side panel. Buttons measure at least 44px high; logo user-select is none and body touch-action is manipulation. Fixed an existing mobile header inset that vertically centred its controls.
