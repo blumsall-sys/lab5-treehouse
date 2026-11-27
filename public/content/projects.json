@@ -1,1 +1,26 @@
-[{"id":"hub","title":"Canopy Lab","subtitle":"WALKABLE WORLD","summary":"Cross the bridge, meet your host and explore the treehouse.","image":"assets/ui/exterior.jpg","mode":"hub"},{"id":"exterior","title":"Golden-hour lookout","subtitle":"360° EXPERIENCE","summary":"Look around the forest canopy in the original exterior panorama.","image":"assets/ui/exterior.jpg","mode":"panorama","asset":"assets/world/exterior-pano.jpg"},{"id":"interior","title":"Inside the workshop","subtitle":"360° EXPERIENCE","summary":"Explore the light, materials and details of the original studio panorama.","image":"assets/ui/interior.jpg","mode":"panorama","asset":"assets/world/interior-pano.jpg"}]
+[
+  {
+    "id": "hub",
+    "title": "Canopy Lab",
+    "subtitle": "WALKABLE WORLD",
+    "summary": "Cross the bridge, meet your host and explore the treehouse.",
+    "image": "assets/ui/exterior.jpg",
+    "mode": "hub"
+  },
+  {
+    "id": "private-01",
+    "title": "Private demonstration 01",
+    "subtitle": "COMING SOON",
+    "summary": "More Lab5 experiments are on the way. Contact Ben to arrange a private demonstration.",
+    "mode": "contact",
+    "target": "https://www.benlum.ca/contact-me"
+  },
+  {
+    "id": "private-02",
+    "title": "Private demonstration 02",
+    "subtitle": "COMING SOON",
+    "summary": "More Lab5 experiments are on the way. Contact Ben to arrange a private demonstration.",
+    "mode": "contact",
+    "target": "https://www.benlum.ca/contact-me"
+  }
+]

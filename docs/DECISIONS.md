@@ -1,5 +1,14 @@
 # Decisions
 
+## Playtest revision · 2026-11-27
+
+- Measured desk-side splat wall at X≈-5.3, replaced straight X=-3.65 wall with an alcove, extended support floor, and aligned west counter to outer wall. Terminal desk still blocks movement while a route reaches its monitor-facing side.
+- Added closed arrival rear/side boundaries and a tree blocker. Movement also rejects unsupported next positions, avoiding falls through missing proxy coverage.
+- Removed both standalone panorama demos and their unused interior image assets. Both coming-soon thumbnail links and calls to action lead to the user-specified contact page; no form is submitted automatically.
+- Exterior panorama remains a skybox environment only, filling splat gaps with sky/canopy/ground without drawing a background sphere through nearby geometry.
+- Conversation orientation preserves player position, frames host beside a desktop panel or above a portrait bottom sheet, and restores the original view on close. Transparent unblurred backdrop retains facial visibility. Interface text is nonselectable and touch-action manipulation suppresses double-tap zoom while allowing browser pinch accessibility.
+- Backed up unsaved Blender work before edits and saved revised proxies in a new file. The supplied screen recording is reviewed locally; its contact sheet is ignored rather than published.
+
 - The user's current instruction authorizes implementation and GitHub deployment. The attached handoff's stale preproduction gates and missing-repository statements do not override that instruction. Existing approved/supplied assets are used instead of generating new art.
 - The target repository was empty. Source is published on main; GitHub Pages uses Actions. No prior live site was overwritten.
 - Measured scene coordinates supersede the handoff's example 8x7m room. Exterior bridge rises from about Z=0 to Z=1.2; interior floor is near Z=1 and slightly sloped. Host root is Blender (1.788,12.875,1.013).

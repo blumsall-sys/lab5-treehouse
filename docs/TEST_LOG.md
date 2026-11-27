@@ -1,5 +1,15 @@
 # Test log · 2026-11-27
 
+## Playtest fixes
+
+- `npm test`: 10/10 pass. New regressions cover backwards/diagonal tree-end movement, rejection of unsupported steps, a complete path around the desk to the monitor-facing side with line-of-sight interaction, and removal of panorama demo routes in favour of the exact contact URL.
+- `npm run build`: passes. Existing large-engine-bundle advisory remains; no errors.
+- Blender QA: all 24 independent solid proxy meshes pass (288 total triangles), unit scale, no malformed geometry. Global ground-offset warnings accepted for positioned scene parts. Updated solid/wire multiview sheets inspected.
+- Browser: walked into the west alcove, around the workstation and used E from the front of the monitor. Desktop dialogue keeps host face clear. Portrait 390×844 uses a bottom sheet; landscape 844×390 uses a side panel. Buttons measure at least 44px high; logo user-select is none and body touch-action is manipulation. Fixed an existing mobile header inset that vertically centred its controls.
+- Exterior skybox visibly replaces grey gaps with canopy/sky/ground. No console warnings/errors during local world loading. Backwards bridge test remains on supported ground; arrival tree/rear/side volumes and support guard prevent leaving the platform.
+- Coming-soon thumbnails and CTA hrefs point to https://www.benlum.ca/contact-me with noopener/noreferrer and explicit new-tab navigation. No contact form was submitted. Standalone panorama launch code removed.
+- Screenshots: computer-front-access.png, dialogue-desktop.png, dialogue-mobile-portrait.png and dialogue-mobile-landscape.png. Mobile checks are viewport emulation, not real touch hardware testing.
+
 - `npm test`: six tests pass: supporting spawn, continuous bridge-to-lab route, rail blocking, counter/NPC blocking, wall line of sight, interaction distance.
 - Native Blender mesh QA: all 15 proxy volumes pass independently; 12 triangles each, 180 triangles total; unit scale, no boundary/non-manifold edges, degenerate faces, duplicate vertices or inverted islands. No UVs required for invisible physics. Accepted warnings: scene volumes intentionally sit above/below global Z=0.
 - Solid and wire multiview review sheets rendered and inspected under docs/. Floor/wall/rail layout and doorway are continuous with clear passage.

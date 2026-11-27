@@ -6,3 +6,4 @@ source-assets/
 *.ply
 *.log
 .env*
+docs/playtest-recording-review.jpg

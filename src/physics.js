@@ -19,8 +19,9 @@ export function move(p,dx,dz,boxes){
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));
  for(let i=0;i<n;i++){
   const x=p[0]+dx/n,z=p[2]+dz/n;
-  if(!blocked(x,p[1],p[2],boxes)&&floorAt(x,p[2],boxes)<=p[1]+.28)p[0]=x;
-  if(!blocked(p[0],p[1],z,boxes)&&floorAt(p[0],z,boxes)<=p[1]+.28)p[2]=z;
+  const supported=(xx,zz)=>{const f=floorAt(xx,zz,boxes);return Number.isFinite(f)&&f<=p[1]+.28&&f>=p[1]-.4;};
+  if(!blocked(x,p[1],p[2],boxes)&&supported(x,p[2]))p[0]=x;
+  if(!blocked(p[0],p[1],z,boxes)&&supported(p[0],z))p[2]=z;
  }return p;
 }
 export function rayBox(origin,dir,b,max=Infinity){

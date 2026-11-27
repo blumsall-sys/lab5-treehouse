@@ -12,20 +12,12 @@
     "bytes": 156601
   },
   {
-    "path": "public/assets/ui/interior.jpg",
-    "bytes": 122117
-  },
-  {
     "path": "public/assets/world/exterior-pano.jpg",
     "bytes": 1836688
   },
   {
     "path": "public/assets/world/exterior.sog",
     "bytes": 18768971
-  },
-  {
-    "path": "public/assets/world/interior-pano.jpg",
-    "bytes": 1523247
   },
   {
     "path": "public/assets/world/interior.sog",

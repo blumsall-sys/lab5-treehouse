@@ -1,0 +1,39 @@
+/* Interface chrome should behave like controls, including text inside controls. */
+html,body{touch-action:manipulation;width:100%;height:100%}
+body,button,a,img,canvas,dialog,header,#location,#hint,#status,#touch{
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+input,textarea{user-select:text;-webkit-user-select:text}
+a,button{touch-action:manipulation}
+img,a{-webkit-user-drag:none}
+
+.coming-art{display:flex;min-height:180px;aspect-ratio:1.7;flex-direction:column;justify-content:space-between;text-decoration:none;padding:20px;background:radial-gradient(ellipse at 90% 10%,#c19b6740,transparent 65%),linear-gradient(135deg,#304336,#18251e);border-bottom:1px solid #ffffff20}
+.coming-art span{font-size:8px;letter-spacing:1.7px;color:#d7c7ad}
+.coming-art strong{font-family:Manrope,sans-serif;font-size:35px;line-height:1.1;font-weight:500;letter-spacing:-1.5px}
+.contact-button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px;border:1px solid #ffffff30;border-radius:8px;text-decoration:none;font-size:12px;text-align:center}
+.contact-button:hover{background:#ffffff14}
+
+/* The scene remains clear so facial animation is visible throughout dialogue. */
+dialog.conversation{position:fixed;left:auto;right:max(24px,env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);margin:0;width:min(420px,43vw);max-width:none;max-height:calc(100dvh - 140px);padding:28px;background:#18231ff5;backdrop-filter:none}
+dialog.conversation::backdrop{background:transparent;backdrop-filter:none}
+.conversation h2{font-size:25px;letter-spacing:-.7px}
+.conversation p{font-size:14px;line-height:1.65;margin:18px 0}
+.conversation .choices{gap:7px}
+.conversation .choices button{min-height:44px;font-size:13px;padding:10px 12px}
+body[data-state=DIALOGUE] #hint,body[data-state=DIALOGUE] #location,body[data-state=DIALOGUE] #reticle,body[data-state=DIALOGUE] #touch,body[data-state=DIALOGUE] #status{visibility:hidden}
+@media(max-height:550px) and (orientation:landscape){
+ dialog.conversation{right:max(12px,env(safe-area-inset-right));width:44vw;max-height:calc(100dvh - 24px);padding:22px}
+ .conversation h2{font-size:21px}.conversation p{font-size:12px;line-height:1.5;margin:12px 0}
+}
+@media(orientation:portrait) and (max-width:1000px){
+ dialog.conversation{inset:auto 12px max(12px,env(safe-area-inset-bottom));transform:none;width:auto;max-height:46dvh;padding:22px}
+ .conversation h2{font-size:23px}.conversation p{font-size:13px;margin:12px 0}
+ .conversation .choices{grid-template-columns:1fr 1fr;gap:7px}
+ .conversation .choices button{font-size:12px;line-height:1.4;text-align:left;gap:8px}
+ .conversation .choices button:last-child{grid-column:1 / -1}
+}
+@media(max-width:700px){
+ header{inset:20px 20px auto}
+ .card .coming-art{aspect-ratio:auto;min-height:180px;padding:12px}
+ .coming-art strong{font-size:27px}.coming-art span{font-size:7px;letter-spacing:1px}
+}
