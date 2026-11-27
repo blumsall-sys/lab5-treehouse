@@ -1,0 +1,34 @@
+[
+  {
+    "path": "public/assets/characters/host.glb",
+    "bytes": 22798148
+  },
+  {
+    "path": "public/assets/props/terminal.glb",
+    "bytes": 5132320
+  },
+  {
+    "path": "public/assets/ui/exterior.jpg",
+    "bytes": 156601
+  },
+  {
+    "path": "public/assets/ui/interior.jpg",
+    "bytes": 122117
+  },
+  {
+    "path": "public/assets/world/exterior-pano.jpg",
+    "bytes": 1836688
+  },
+  {
+    "path": "public/assets/world/exterior.sog",
+    "bytes": 18768971
+  },
+  {
+    "path": "public/assets/world/interior-pano.jpg",
+    "bytes": 1523247
+  },
+  {
+    "path": "public/assets/world/interior.sog",
+    "bytes": 20153940
+  }
+]

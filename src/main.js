@@ -1,0 +1,136 @@
+import * as pc from 'playcanvas';
+import './style.css';
+import {floorAt,move,targetAt,EYE} from './physics.js';
+const $=s=>document.querySelector(s),canvas=$('#world'),panel=$('#panel');
+const base=import.meta.env.BASE_URL,url=p=>base+p;
+let state='LANDING',app,camera,world,dialogue,projects,host,hostClips=[],target,ready=false,loading=false;
+let position=[0,.08,.45],yaw=0,pitch=0,velocity=0,accumulator=0,debug=false,mode='hub',savedPose,panoramaEntity;
+const keys=new Set(),touchMove=[0,0],touchLook={};let dragPointer,dragDistance=0;
+let settings={sensitivity:1,invert:false,quality:'balanced'};
+try{settings={...settings,...JSON.parse(localStorage.getItem('lab5-settings')||'{}')}}catch{}
+const coarse=matchMedia('(pointer:coarse)').matches;
+function setState(next){state=next;document.body.dataset.state=next;keys.clear();touchMove.fill(0);if(next!=='EXPLORE')document.exitPointerLock?.();}
+function modal(title,body,wide=false,close=true){
+ if(panel.open)panel.close();panel.className=wide?'wide':'';
+ panel.innerHTML=`${close?'<button class="close" aria-label="Close">×</button>':''}<h2 id="panel-title">${title}</h2>${body}`;
+ panel.querySelector('.close')?.addEventListener('click',resume);panel.showModal();
+}
+function resume(){if(!ready){landing();return;}panel.close();setState('EXPLORE');playHost(false);$('#hint').textContent=coarse?'Left stick / Move · Drag / Look':'Click the scene to look around · WASD / Move · E / Interact';}
+function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab <span>↗</span></button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="meta">A first-person experiment · No audio autoplay · Desktop recommended</div>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();}
+async function json(path){const r=await fetch(url(path));if(!r.ok)throw Error(`${path}: HTTP ${r.status}`);return r.json();}
+function progress(p,text){const bar=$('#load-bar');if(bar)bar.style.width=`${p}%`;if($('#load-detail'))$('#load-detail').textContent=text;}
+async function fetchAsset(path,type,onProgress=()=>{}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);let blobUrl;
+ try{
+  const response=await fetch(url(path),{signal:controller.signal});if(!response.ok)throw Error(`${path}: HTTP ${response.status}`);
+  const total=Number(response.headers.get('Content-Length'))||0,reader=response.body.getReader();let loaded=0;const chunks=[];
+  while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.length;onProgress(loaded,total);}
+  blobUrl=URL.createObjectURL(new Blob(chunks));
+  return await new Promise((resolve,reject)=>{const asset=new pc.Asset(path,type,{url:blobUrl,filename:path});app.assets.add(asset);asset.once('load',()=>resolve(asset));asset.once('error',e=>{app.assets.remove(asset);reject(Error(`${path}: ${e}`))});app.assets.load(asset);});
+ }finally{clearTimeout(timer);if(blobUrl)URL.revokeObjectURL(blobUrl);}
+}
+async function initEngine(){
+ const device=await pc.createGraphicsDevice(canvas,{deviceTypes:['webgl2'],antialias:false,alpha:false,powerPreference:'high-performance'});
+ app=new pc.Application(canvas,{graphicsDevice:device});app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);app.setCanvasResolution(pc.RESOLUTION_AUTO);device.maxPixelRatio=settings.quality==='high'?Math.min(devicePixelRatio,2):1;
+ app.scene.ambientLight=new pc.Color(.7,.68,.61);app.scene.toneMapping=pc.TONEMAP_LINEAR;
+ camera=new pc.Entity('PlayerCamera');camera.addComponent('camera',{fov:70,nearClip:.06,farClip:350,clearColor:new pc.Color(.22,.28,.25)});app.root.addChild(camera);
+ const sun=new pc.Entity('GoldenHour');sun.addComponent('light',{type:'directional',color:new pc.Color(1,.83,.63),intensity:1.7,castShadows:false});sun.setEulerAngles(45,-65,0);app.root.addChild(sun);
+ app.on('update',update);app.start();window.addEventListener('resize',()=>app.resizeCanvas());
+}
+async function start(){
+ if(loading)return;if(ready){resume();return;}loading=true;setState('LOADING');
+ modal('The lab is coming into view.',`<p>Preparing the bridge, workshop and your host.</p><div class="progress"><div id="load-bar"></div></div><div id="load-detail" role="status">Opening scene…</div>`,false,false);
+ try{
+  [world,dialogue,projects]=await Promise.all([json('content/world.json'),json('content/dialogue.json'),json('content/projects.json')]);
+  if(!app)await initEngine();position=[...world.spawn];yaw=world.yaw;buildDebug();
+  let count=0;const files=[['assets/world/exterior.sog','gsplat'],['assets/world/interior.sog','gsplat'],['assets/characters/host.glb','container'],['assets/props/terminal.glb','container']];
+  for(const [path,type]of files){
+   const asset=await fetchAsset(path,type,(bytes,total)=>progress((count+(total?bytes/total:0)) /4*100,`${path.split('/').pop()} · ${(bytes/1048576).toFixed(1)}${total?' / '+(total/1048576).toFixed(1):''} MB`));
+   if(type==='gsplat'){const e=new pc.Entity(path);e.addComponent('gsplat',{asset});app.root.addChild(e);}
+   else{const e=asset.resource.instantiateRenderEntity();app.root.addChild(e);if(path.includes('host')){host=e;hostClips=asset.resource.animations||[];initHost();}}
+   count++;progress(count/4*100,`Prepared ${count} of 4 assets`);
+  }
+  ready=true;progress(100,'Ready');setState('PAUSE');modal('You’re on the bridge.',`<p>Follow the bridge into the lab. Look at your host or the computer, then press E to interact.</p><button id="begin" class="primary">Start exploring <span>↗</span></button>`);$('#begin').onclick=()=>{resume();lock();};
+ }catch(e){console.error(e);setState('ERROR');modal('The lab couldn’t load.',`<p id="error-text"></p><div class="buttons"><button id="retry" class="primary">Retry</button><button id="fallback">Browse demos</button></div>`);$('#error-text').textContent=e.message;$('#retry').onclick=()=>location.reload();$('#fallback').onclick=directory;}
+ finally{loading=false;}
+}
+function initHost(){
+ if(!hostClips.length)return;
+ host.addComponent('anim',{activate:true});
+ const states=[{name:'START'},{name:'Idle',speed:1,loop:true},{name:'Talk',speed:1,loop:true}];
+ host.anim.loadStateGraph({layers:[{name:'base',states,transitions:[{from:'START',to:'Idle'}]}],parameters:{}});
+ const idle=hostClips.find(a=>/idle/i.test(a.name))||hostClips[0],talk=hostClips.find(a=>/talk/i.test(a.name))||hostClips[1]||idle;
+ host.anim.assignAnimation('Idle',idle.resource);host.anim.assignAnimation('Talk',talk.resource);
+}
+function playHost(talk){try{host?.anim?.baseLayer.transition(talk?'Talk':'Idle',.25)}catch(e){console.warn(e)}}
+function lock(){if(!coarse&&state==='EXPLORE')canvas.requestPointerLock?.()?.catch?.(()=>{$('#status').textContent='Pointer lock unavailable. Drag to look around.'})}
+const debugEntities=[];
+function buildDebug(){
+ for(const b of world.boxes){const e=new pc.Entity(b.id);e.addComponent('render',{type:'box'});e.setPosition(...b.center);e.setLocalScale(...b.size);e.setEulerAngles((b.rotationX||0)*180/Math.PI,0,0);const m=new pc.StandardMaterial();m.diffuse=new pc.Color(b.kind==='floor'?.2:.9,b.kind==='floor'?.8:.4,.3);m.opacity=.24;m.blendType=pc.BLEND_NORMAL;m.depthWrite=false;m.update();e.render.meshInstances.forEach(mi=>mi.material=m);e.enabled=false;app.root.addChild(e);debugEntities.push(e);}
+}
+function update(dt){
+ if(!world)return;
+ if(state==='EXPLORE'){
+  if(mode==='hub'){
+   accumulator=Math.min(accumulator+dt,.1);
+   while(accumulator>=1/60){
+    let x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+touchMove[0];
+    let z=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0)+touchMove[1];
+    const n=Math.max(1,Math.hypot(x,z));x=x/n*2.3/60;z=z/n*2.3/60;const a=yaw*Math.PI/180;
+    move(position,x*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-x*Math.sin(a),world.boxes);
+    const floor=floorAt(position[0],position[2],world.boxes);velocity-=9.81/60;
+    if(position[1]+velocity/60<=floor&&floor<=position[1]+.3){position[1]=floor;velocity=0;}else position[1]+=velocity/60;
+    if(position[1]<-5)reset();accumulator-=1/60;
+   }
+  }
+ }
+ camera.setPosition(position[0],position[1]+EYE,position[2]);camera.setEulerAngles(pitch,yaw,0);
+ $('#location').textContent=mode==='hub'?(position[2]<-4?'02 / THE WORKSHOP':'01 / THE APPROACH'):'03 / PANORAMA STUDY';
+ const targets=[{id:'host',label:'E · Talk to your host',center:world.host,size:[1,2.1,.9],collider:'COL_Host'},{id:'terminal',label:'E · Use the computer',center:world.terminal,size:[1.2,1.1,1.1],collider:'COL_CounterWest'}];
+ target=state==='EXPLORE'&&mode==='hub'?targetAt(camera.getPosition().toArray(),camera.forward.toArray(),targets,world.boxes):null;
+ $('#focus').hidden=!target;$('#action').hidden=!target;if(target)$('#focus').textContent=target.label;
+ if(debug)$('#status').textContent=`${position.map(n=>n.toFixed(2)).join(', ')} · ${Math.round(1/dt)} fps · ${target?.id||'—'}`;
+}
+function reset(){position=[...world.spawn];yaw=0;pitch=0;velocity=0;keys.clear();$('#fade').style.opacity=1;setTimeout(()=>$('#fade').style.opacity=0,300)}
+function interact(){if(state!=='EXPLORE'||!target)return;if(target.id==='host')talk();else directory(true);}
+function talk(node){setState('DIALOGUE');playHost(true);let seen=false;try{seen=sessionStorage.getItem('lab5-greeted')==='1';sessionStorage.setItem('lab5-greeted','1')}catch{}
+ const d=dialogue[node||(seen?'return':'intro')];modal(d.speaker,`<p id="speech"></p><div class="choices"><button data-topic="about">What is Lab5?</button><button data-topic="made">How was this world made?</button><button data-topic="projects">What can I explore?</button><button id="show-projects">Show me the demos</button><button id="leave">I’ll look around</button></div>`);$('#speech').textContent=d.text;panel.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>talk(b.dataset.topic));$('#show-projects').onclick=()=>directory();$('#leave').onclick=resume;}
+async function directory(terminal=false){
+ setState('DIRECTORY');playHost(false);
+ try{projects||=await json('content/projects.json');}catch(e){modal('Directory unavailable',`<p>Reload the page to try again.</p>`);return;}
+ modal(terminal?'Lab5 / Desktop':'Choose your next view.',`<p class="eyebrow" style="margin-top:20px">${terminal?'WORKSTATION · DEMO DIRECTORY':'EXPERIMENTS IN SPACE & PRESENCE'}</p><div class="grid">${projects.map((p,i)=>`<article class="card"><img src="${url(p.image)}" alt="${p.title}" loading="lazy"><div class="card-content"><div class="number">0${i+1} / ${p.subtitle}</div><h3>${p.title}</h3><p>${p.summary}</p><button data-launch="${p.id}" class="${i===0?'primary':''}">${p.mode==='hub'?'Enter world':'Open panorama'} ↗</button></div></article>`).join('')}</div><div class="meta">Original source panoramas are separate studies; they do not change the walkable scene.</div>`,true);
+ panel.querySelectorAll('[data-launch]').forEach(b=>b.onclick=()=>launch(projects.find(p=>p.id===b.dataset.launch)));
+}
+async function launch(project){
+ if(!ready){await start();if(!ready||project.mode==='hub')return;}
+ if(project.mode==='hub'){returnHub();return;}
+ setState('LOADING');modal('Opening panorama…',`<p>Preparing ${project.title}.</p>`,false,false);
+ try{
+  const asset=await fetchAsset(project.asset,'texture');
+  if(mode==='hub')savedPose={position:[...position],yaw,pitch};
+  app.root.children.forEach(e=>{if(e!==camera)e.enabled=false});panoramaEntity?.destroy();
+  panoramaEntity=new pc.Entity('Panorama');panoramaEntity.addComponent('render',{type:'sphere'});panoramaEntity.setLocalScale(100,100,100);
+  const material=new pc.StandardMaterial();material.useLighting=false;material.emissiveMap=asset.resource;material.emissive=new pc.Color(1,1,1);material.diffuse=new pc.Color(0,0,0);material.cull=pc.CULLFACE_FRONT;material.update();panoramaEntity.render.meshInstances.forEach(m=>m.material=material);app.root.addChild(panoramaEntity);
+  mode='panorama';position=[0,-EYE,0];yaw=0;pitch=0;resume();$('#hint').textContent='Drag or mouse / Look · Menu / Return to lab';
+ }catch(e){console.error(e);modal('Panorama unavailable',`<p>The image could not load. You can return to the lab or choose another demo.</p><button id="back-lab" class="primary">Return to lab</button>`);$('#back-lab').onclick=returnHub;}
+}
+function returnHub(){panoramaEntity?.destroy();panoramaEntity=null;mode='hub';app.root.children.forEach(e=>e.enabled=!debugEntities.includes(e)||debug);if(savedPose){position=[...savedPose.position];yaw=savedPose.yaw;pitch=savedPose.pitch;savedPose=null}resume();}
+function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">${mode==='hub'?'Continue exploring':'Return to lab'}</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="meta">No head bob · No motion blur · No audio · Esc closes one layer</div>`);$('#continue').onclick=()=>mode==='hub'?resume():returnHub();$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{if(mode!=='hub')returnHub();reset();resume()};$('#quality').value=settings.quality;
+ const save=()=>{try{localStorage.setItem('lab5-settings',JSON.stringify(settings))}catch{}};
+ $('#sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);save()};$('#invert').onchange=e=>{settings.invert=e.target.checked;save()};$('#quality').onchange=e=>{settings.quality=e.target.value;if(app)app.graphicsDevice.maxPixelRatio=settings.quality==='high'?Math.min(devicePixelRatio,2):1;save()};$('#collision').onclick=()=>{debug=!debug;debugEntities.forEach(e=>e.enabled=debug&&mode==='hub');if(!debug)$('#status').textContent='';pause()};$('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();}
+$('#projects').onclick=()=>directory();$('#menu').onclick=()=>ready?pause():landing();$('#focus').onclick=interact;$('#action').onclick=interact;
+panel.addEventListener('cancel',e=>{e.preventDefault();if(state==='LOADING')return;resume()});
+window.addEventListener('keydown',e=>{if(e.code==='Escape'){if(state==='EXPLORE')pause();return;}if(state!=='EXPLORE')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)interact();});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();touchMove.fill(0);if(ready&&state==='EXPLORE')pause()});
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state==='EXPLORE'&&!coarse)pause()});
+canvas.addEventListener('click',()=>{if(state!=='EXPLORE'||dragDistance>5)return;if(target)interact();else lock()});
+function look(dx,dy){yaw-=dx*.12*settings.sensitivity;pitch=Math.max(-85,Math.min(85,pitch-dy*.12*settings.sensitivity*(settings.invert?-1:1)));}
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&state==='EXPLORE')look(e.movementX,e.movementY)});
+canvas.addEventListener('pointerdown',e=>{dragDistance=0;if(state==='EXPLORE'&&document.pointerLockElement!==canvas){dragPointer=e.pointerId;touchLook.x=e.clientX;touchLook.y=e.clientY;canvas.setPointerCapture(e.pointerId)}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===dragPointer&&state==='EXPLORE'){dragDistance+=Math.hypot(e.clientX-touchLook.x,e.clientY-touchLook.y);look(e.clientX-touchLook.x,e.clientY-touchLook.y);touchLook.x=e.clientX;touchLook.y=e.clientY}});canvas.addEventListener('pointerup',()=>dragPointer=null);canvas.addEventListener('pointercancel',()=>dragPointer=null);
+const stick=$('#stick');let stickId;function stickUpdate(e){const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,n=Math.max(40,Math.hypot(x,y));touchMove[0]=x/n;touchMove[1]=y/n;stick.firstElementChild.style.transform=`translate(${x/n*32}px,${y/n*32}px)`;}
+stick.onpointerdown=e=>{if(state!=='EXPLORE')return;stickId=e.pointerId;stick.setPointerCapture(stickId);stickUpdate(e)};stick.onpointermove=e=>{if(e.pointerId===stickId)stickUpdate(e)};stick.onpointerup=stick.onpointercancel=()=>{stickId=null;touchMove.fill(0);stick.firstElementChild.style.transform=''};
+// Read-only diagnostics for reproducible engine/position checks.
+window.lab5Diagnostics=()=>({state,ready,mode,position:[...position],yaw,pitch,target:target?.id,engine:pc.version,backend:app?.graphicsDevice.deviceType,clips:hostClips.map(a=>a.name)});
+landing();
+

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+source-assets/
+*.blend
+*.blend1
+*.ply
+*.log
+.env*

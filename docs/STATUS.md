@@ -1,0 +1,11 @@
+# Status · 2026-11-27
+
+Working directory: Lab5_Prototype 2.0. Branch: main. Target: https://github.com/blumsall-sys/lab5-treehouse . Pages: https://blumsall-sys.github.io/lab5-treehouse/ .
+
+Implemented: native Blender collision scene, transformed edited splat exports to SOG, opaque animated host and computer meshes, first-person bridge route, host dialogue, workstation directory, two panorama studies with hub return pose, accessible DOM dialogs/directory, touch input, pause/settings/reset/collision diagnostics, relative Vite build, Pages workflow.
+
+Pinned versions: PlayCanvas 2.24.3, Vite 6.4.6, SplatTransform 3.6.0. Temporary glTF Transform 4.3.0 CLI removed after asset preparation. npm audit reports zero vulnerabilities after removal.
+
+Local working .blend: source-assets/Lab5_Collision_Reviewed.blend. It contains 15 native proxy meshes, 180 triangles total. Original source .blend untouched. Live Blender recovered after explicit user approval to stop stalled temporary export.
+
+Local validation complete: 6/6 tests, production build, final quantized host appearance, panorama launch/return. Remaining validation: deployment status and production smoke check; mobile/low-power performance. See TEST_LOG.md for limits. Initial 3D payload approximately 65MB; no measured performance target claimed.
