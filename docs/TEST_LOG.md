@@ -7,6 +7,8 @@
 - Browser: walked from spawn to rear window boundary, then looked back over the full interior. Dialogue desktop bounds: 1920×1080 panel x=844.8, width=729.6; 3840×2160 x=1689.6, width=960. Both remain inside safe margins and closer to the host.
 - Mobile portrait panel bounds: x=12, width=366 at 390×844. Landscape bounds: x=460.64, width=371.36 at 844×390, unchanged from prior placement. No arrow glyphs and no separate #action button in rendered DOM. Ambience control switches on/off; volume control present. No browser audio fetch/decode warnings or errors observed.
 - Audio behavior unit tests use a mock AudioContext; subjective speaker/headphone loudness balance and real-device mobile audio remain owner playtest items.
+- Audio level review: original runtime wind mean -52.8dB/peak -35.9dB; balanced copy mean -22.8dB/peak -5.9dB. Continuous walking run uses source 23–28.8s with a short crossfade. Supplied originals unchanged; generated v2 filenames avoid stale audio caching. Final GitHub Actions run 46052155702 build and deploy succeeded.
+- Hosted smoke check: sound-enabled load completes without warnings/errors, contextual host prompt works with no duplicate control, live dialogue panel matches desktop bounds, and rendered UI has no arrow glyphs. Saved full-page proof as dialogue-wide-live.png.
 
 ## Playtest fixes
 

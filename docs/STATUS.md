@@ -4,7 +4,7 @@
 
 Implemented all requested desktop/audio/interior changes and single interaction prompt. Current Blender scene: source-assets/Lab5_Rear_Windows_Audio.blend; pre-edit backup: source-assets/Before_Rear_Audio_Revision.blend. 38 proxies, 456 triangles, all QA pass. Rear window access verified in browser and tests. Desktop dialogue widened/moved inward; mobile layouts retain approved placement. Four supplied sounds integrated with ambience and volume settings, movement-driven footsteps, computer startup and clicks. All arrow glyphs removed.
 
-Local checks: 18/18 tests pass; 1920/3840 desktop and portrait/landscape viewport checks pass; no sound loading/decoding warnings. Publishing this revision next. Historical release notes below remain for provenance.
+Checks: 18/18 tests pass; production build passes; 1920/3840 desktop and portrait/landscape viewport checks pass; no local sound loading/decoding warnings. Published source 5384d26da97f81c91490f3575589e627a4bb66ee, Actions run 46052155702: build and deploy both successful. Wind level balanced after measured source loudness review; footsteps use a continuous walking run. Historical release notes below remain for provenance.
 
 ## Current playtest revision
 
