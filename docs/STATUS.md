@@ -1,3 +1,13 @@
+# Current desktop/mobile audio recovery - 2026-12-01
+
+Desktop sound defaults enabled (starts on first browser-authorized user interaction); mobile/coarse-pointer sound defaults disabled. Explicit choices persist independently by desktop/mobile in lab5-sound-v2. Former universal sound:false saved in lab5-settings is no longer used as a default. Settings checkbox sets an explicit value rather than blindly toggling.
+
+AudioContext creation/resume and a silent buffer start happen synchronously in the sound-button user gesture. Supported navigator.audioSession uses playback routing. pointerdown, touchend, keyboard, click, pageshow and visible-page return recover enabled audio; sound controls are excluded from automatic capture unlock so a blocked-to-running transition cannot accidentally turn sound back off. Enable plays a supplied click as feedback. Context state and decoded-file count drive actual readiness feedback; blocked contexts show Tap for sound / Retry audio. Failed file promises are evicted and can retry rather than remaining rejected forever. Loops do not repeatedly retry failed files every frame. Pending effects recheck mute before playback.
+
+27 tests pass, including platform defaults and saved choices, synchronous priming, simulated interruption recovery, failed-download retry, and mute behavior. Production build succeeds. Real desktop Chromium preview reported enabled:true, state:running, loaded:4, errors:[], volume:0.65. Mute, reload with saved mute, and explicit re-enable were checked with all four MP3 files decoded and no console warnings/errors. MP3s inspected as valid 44.1 kHz stereo files. Physical iPhone/Android speaker output has not been verified; viewport resizing is not a mobile audio test. Awaiting the user's phone/browser details for any remaining device-specific issue. Proof: audio-unlock-review.png.
+
+References: https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state and https://developer.mozilla.org/en-US/docs/Web/API/AudioSession/type .
+
 # Current dialogue reveal - 2026-12-01
 
 All NPC spoken paragraphs use DialogueReveal. Master settings in src/dialogue-reveal.js: enabled, wordIntervalMs (55), maxDurationMs (1800). Each topic animates only on its first view per browser session; the greeting shares one key across intro/return. Text changes invalidate the corresponding seen entry. Seen state uses sessionStorage, with in-memory fallback. Switching topic or leaving dialogue cancels queued animation. Buttons remain enabled. Tap the paragraph to finish immediately; reduced-motion preference bypasses reveal. Hidden layout copy reserves paragraph height; one text node updates via requestAnimationFrame. Full text is provided as the accessible name during the reveal.

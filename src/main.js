@@ -6,6 +6,7 @@ import './brand.css';
 import {DialogueReveal} from './dialogue-reveal.js';
 import {floorAt,move,targetAt,EYE} from './physics.js';
 import {GameAudio} from './audio.js';
+import {soundPreference} from './audio-preferences.js';
 const $=s=>document.querySelector(s),canvas=$('#world'),panel=$('#panel');
 const base=import.meta.env.BASE_URL,url=p=>base+p;
 const sounds=new GameAudio(url);
@@ -16,16 +17,35 @@ let conversationView=null,streamedWorld,runtime;
 const startup={saved:0,fetched:0,savedBytes:0,fetchedBytes:0};
 function reportStartup(){canvas.dataset.startup=JSON.stringify(startup);}
 const keys=new Set(),touchMove=[0,0],touchLook={};let dragPointer,dragDistance=0;
-let settings={sensitivity:1,invert:false,quality:'balanced',ambience:true,sound:false,volume:.65};
-try{settings={...settings,...JSON.parse(localStorage.getItem('lab5-settings')||'{}')}}catch{}
-sounds.setVolume(settings.volume);sounds.setAmbience(settings.ambience);sounds.setEnabled(settings.sound);
-function syncSoundControls(){document.querySelectorAll('[data-sound-toggle]').forEach(button=>{button.textContent=settings.sound?'Sound on':'Sound off';button.setAttribute('aria-pressed',String(settings.sound));});}
-function toggleSound(){settings.sound=!settings.sound;sounds.setEnabled(settings.sound);if(settings.sound)void sounds.unlock();try{localStorage.setItem('lab5-settings',JSON.stringify(settings))}catch{}syncSoundControls();}
-document.addEventListener('pointerdown',()=>void sounds.unlock(),{capture:true});
-document.addEventListener('keydown',()=>void sounds.unlock(),{capture:true});
-document.addEventListener('click',e=>{if(e.target.closest('button,a'))sounds.effect('click');},{capture:true});
-document.addEventListener('visibilitychange',()=>sounds.update({outside:ready&&position[2]>-4.4,walking:false,visible:!document.hidden}));
 const coarse=matchMedia('(pointer:coarse)').matches;
+const mobile=coarse||navigator.userAgentData?.mobile===true;
+let settings={sensitivity:1,invert:false,quality:'balanced',ambience:true,volume:.65},soundPreferences={};
+try{settings={...settings,...JSON.parse(localStorage.getItem('lab5-settings')||'{}')};soundPreferences=JSON.parse(localStorage.getItem('lab5-sound-v2')||'{}')||{}}catch{}
+if(typeof soundPreferences!=='object'||Array.isArray(soundPreferences))soundPreferences={};
+settings.sound=soundPreference(mobile,soundPreferences);
+function syncSoundControls(){
+ const audio=sounds.status(),blocked=settings.sound&&audio.state!=='running';
+ canvas.dataset.audio=JSON.stringify(audio);
+ document.querySelectorAll('[data-sound-toggle]').forEach(button=>{button.textContent=!settings.sound?'Sound off':blocked?'Tap for sound':'Sound on';button.setAttribute('aria-pressed',String(settings.sound));});
+ const note=$('#audio-note');if(note)note.textContent=!settings.sound?'Sound is off. Turn it on to hear the lab.':blocked?'Tap the sound button to start or resume audio.':audio.errors.length?'Some sounds could not load. Tap Retry audio.':audio.loaded<4?'Loading audio…':'Sound is on. Ambience plays outside; footsteps and interactions play in the lab.';
+ const retry=$('#retry-audio');if(retry)retry.hidden=!settings.sound||(!blocked&&!audio.errors.length);
+}
+sounds.onChange=syncSoundControls;
+sounds.setVolume(settings.volume);sounds.setAmbience(settings.ambience);sounds.setEnabled(settings.sound);
+function setSound(value){
+ settings.sound=value;sounds.setEnabled(value);
+ soundPreferences[mobile?'mobile':'desktop']=value;
+ try{localStorage.setItem('lab5-sound-v2',JSON.stringify(soundPreferences))}catch{}
+ if(value){void sounds.unlock();sounds.effect('click');}syncSoundControls();
+}
+function toggleSound(){if(settings.sound&&sounds.status().state!=='running'){void sounds.unlock();sounds.effect('click');}else setSound(!settings.sound);}
+const unlockAudio=e=>{if(e?.target?.closest?.('[data-sound-toggle],#sound-enabled,#retry-audio'))return;void sounds.unlock();};
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+document.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
+document.addEventListener('keydown',unlockAudio,{capture:true});
+document.addEventListener('click',e=>{unlockAudio(e);if(e.target.closest('button,a'))sounds.effect('click');},{capture:true});
+document.addEventListener('visibilitychange',()=>{sounds.update({outside:ready&&position[2]>-4.4,walking:false,visible:!document.hidden});if(!document.hidden&&settings.sound)unlockAudio();});
+window.addEventListener('pageshow',()=>{if(settings.sound&&sounds.context)unlockAudio();});
 function setState(next){
  dialogueReveal.stop();
  sounds.setWalking(false);
@@ -39,7 +59,7 @@ function modal(title,body,wide=false,close=true,variant=''){
  panel.querySelector('.close')?.addEventListener('click',resume);panel.showModal();
 }
 function resume(){if(!ready){landing();return;}if(streamedWorld)streamedWorld.gsplat.lodRangeMin=0;panel.close();setState('EXPLORE');playHost(false);$('#hint').textContent=coarse?'Left stick / Move · Drag / Look':'Click the scene to look around · WASD / Move · E / Interact';}
-function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab </button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="buttons sound-choice"><button data-sound-toggle aria-pressed="false">Sound off</button></div><div class="meta">Optional audio · Turn sound on to hear the lab.</div>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();panel.querySelector('[data-sound-toggle]').onclick=toggleSound;syncSoundControls();}
+function landing(){setState('LANDING');modal('A little closer to<br>the <em>canopy.</em>',`<p class="eyebrow" style="margin-top:24px">LAB5 / INTERACTIVE WORLDS</p><p>Leave the ground behind. Cross the bridge, step into the workshop and see what’s taking shape at Lab5.</p><div class="buttons"><button id="enter" class="primary">Enter the lab </button><button id="browse">Browse demos</button></div><div class="rule"></div><div class="controls"><span><b>WASD</b> Move</span><span><b>Mouse</b> Look around</span><span><b>E / Click</b> Interact</span><span><b>Esc</b> Pause / Back</span></div><div class="buttons sound-choice"><button data-sound-toggle aria-pressed="false">Sound off</button></div><div class="meta" id="audio-note" role="status"></div><button id="retry-audio" hidden>Retry audio</button>`,false,false);$('#enter').onclick=start;$('#browse').onclick=()=>directory();panel.querySelector('[data-sound-toggle]').onclick=toggleSound;$('#retry-audio').onclick=()=>{void sounds.unlock();sounds.effect('click')};syncSoundControls();}
 async function json(path){const r=await fetch(`${url(path)}?v=${__CONTENT_VERSION__}`,{cache:'no-store'});if(!r.ok)throw Error(`${path}: HTTP ${r.status}`);return r.json();}
 function progress(p,text){const bar=$('#load-bar');if(bar)bar.style.width=`${p}%`;if($('#load-detail'))$('#load-detail').textContent=text;}
 async function fetchAsset(path,type,onProgress=()=>{}){
@@ -175,10 +195,10 @@ async function launch(project){
  if(!ready){await start();return;}
  resume();
 }
-function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">Continue exploring</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><label>Sound <input id="sound-enabled" type="checkbox" ${settings.sound?'checked':''}></label><label>Ambience <input id="ambience" type="checkbox" ${settings.ambience?'checked':''}></label><label>Sound volume <input id="volume" type="range" min="0" max="1" step="0.05" value="${settings.volume}"></label><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="buttons"><button id="clear-cache">Clear saved scene files</button></div><div class="meta" id="cache-note">Scene files are saved on this device when storage is available. Esc closes one layer.</div>`);$('#continue').onclick=resume;$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{reset();resume()};$('#quality').value=settings.quality;
+function pause(){setState('PAUSE');playHost(false);modal('Take a moment.',`<p>The lab will be here when you’re ready.</p><div class="buttons"><button id="continue" class="primary">Continue exploring</button><button id="directory">Browse demos</button><button id="reset">Reset position</button></div><div class="rule"></div><div class="meta" id="audio-note" role="status"></div><button id="retry-audio" hidden>Retry audio</button><label>Sound <input id="sound-enabled" type="checkbox" ${settings.sound?'checked':''}></label><label>Ambience <input id="ambience" type="checkbox" ${settings.ambience?'checked':''}></label><label>Sound volume <input id="volume" type="range" min="0" max="1" step="0.05" value="${settings.volume}"></label><label>Look sensitivity <input id="sensitivity" type="range" min="0.3" max="2" step="0.1" value="${settings.sensitivity}"></label><label>Invert vertical look <input id="invert" type="checkbox" ${settings.invert?'checked':''}></label><label>Rendering quality <select id="quality"><option value="balanced">Balanced</option><option value="high">High</option></select></label><div class="buttons"><button id="collision">${debug?'Hide':'Show'} collision guides</button><button id="fullscreen">Fullscreen</button></div><div class="buttons"><button id="clear-cache">Clear saved scene files</button></div><div class="meta" id="cache-note">Scene files are saved on this device when storage is available. Esc closes one layer.</div>`);$('#continue').onclick=resume;$('#directory').onclick=()=>directory();$('#reset').onclick=()=>{reset();resume()};$('#quality').value=settings.quality;
  const save=()=>{try{localStorage.setItem('lab5-settings',JSON.stringify(settings))}catch{}};
  $('#clear-cache').onclick=async()=>{await clearSceneCache();$('#cache-note').textContent='Saved scene files cleared. They will download again when needed.'};
- $('#sound-enabled').onchange=()=>{toggleSound();};
+ $('#sound-enabled').onchange=e=>setSound(e.target.checked);$('#retry-audio').onclick=()=>{void sounds.unlock();sounds.effect('click')};syncSoundControls();
  $('#ambience').onchange=e=>{settings.ambience=e.target.checked;sounds.setAmbience(settings.ambience);save()};$('#volume').oninput=e=>{settings.volume=Number(e.target.value);sounds.setVolume(settings.volume);save()};
  $('#sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);save()};$('#invert').onchange=e=>{settings.invert=e.target.checked;save()};$('#quality').onchange=e=>{settings.quality=e.target.value;if(app)app.graphicsDevice.maxPixelRatio=settings.quality==='high'?Math.min(devicePixelRatio,2):1;save()};$('#collision').onclick=()=>{debug=!debug;debugEntities.forEach(e=>e.enabled=debug);if(!debug)$('#status').textContent='';pause()};$('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();}
 $('#sound').onclick=toggleSound;syncSoundControls();
