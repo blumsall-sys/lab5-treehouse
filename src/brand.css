@@ -1,0 +1,37 @@
+/* Brand colors and type hierarchy; conversation geometry stays in playtest-fixes.css. */
+:root{font-family:'DM Sans',Arial,sans-serif;color:#f5f8fb;background:#10171d;--accent:#28b7d8;--surface:#14232df5;--body:#d0dbe3}
+button,a,input,select{font-family:inherit}
+button,.primary,.contact-button{font-weight:400;font-size:1rem}
+button{background:#ffffff07;border-color:#b3cfdf38}
+button:hover,.contact-button:hover{background:#28b7d822;border-color:#65d4ed}
+button:focus-visible,a:focus-visible,input:focus-visible{outline-color:#65d4ed}
+dialog,dialog.conversation{background:var(--surface);color:#f5f8fb;border-color:#b3cfdf38}
+h1,h2,h3,.conversation h2,.coming-art strong{font-family:Manrope,Arial,sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+h1 em,h2 em{font:inherit;color:#65d4ed}
+p,.conversation p,.card p{font-weight:400;color:var(--body);font-size:1rem;line-height:1.65}
+.primary{background:var(--accent);border-color:var(--accent);color:#071c24}
+.primary:hover{background:#65d4ed}
+.eyebrow,.number{color:#65d4ed;font-size:.8rem}
+.meta,#load-detail{color:#b3c4d0;font-size:.8rem}
+.controls{font-size:.9rem;color:var(--body)}
+.controls b{color:#f5f8fb;font-weight:700}
+.progress div{background:var(--accent)}input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+nav button,#focus,#hint{background:#11232de8;color:#f5f8fb}
+nav button,#focus{font-size:.875rem}nav span{color:#65d4ed}
+.wordmark{display:flex;align-items:center;gap:10px;letter-spacing:0;font-size:24px;line-height:1.1}
+.wordmark img{width:48px;height:50px;object-fit:contain;filter:drop-shadow(0 2px 5px #0008)}
+.wordmark .brand-name{color:#fff;font-weight:800;letter-spacing:-1px}
+.wordmark small{color:#d0dbe3;font-size:9px;letter-spacing:2px;margin-top:5px}
+#location{font-size:.75rem;color:#f5f8fb}
+.coming-art{background:radial-gradient(ellipse at 90% 10%,#28b7d838,transparent 65%),linear-gradient(135deg,#203b4a,#11212c)}
+.coming-art span{color:#c2dfeb}.contact-button{border-color:#b3cfdf38}
+.conversation .choices button{font-weight:400}
+.sound-choice{margin-top:20px}
+[data-sound-toggle][aria-pressed=true]{border-color:#65d4ed;background:#28b7d822}
+@media(max-width:700px){
+ header{gap:10px}.wordmark{gap:6px;font-size:20px}.wordmark img{width:35px;height:38px}.wordmark small{font-size:8px;letter-spacing:1px}
+ nav{gap:6px}nav button{padding:8px 10px;font-size:.8rem}nav span{margin-left:5px}
+}
+@media(max-width:360px){.wordmark .brand-name{display:none}}
+@media(orientation:portrait) and (max-width:1000px){.conversation p{font-size:.9rem}.conversation .choices button{font-size:.85rem}}
+@media(max-height:550px) and (orientation:landscape){.conversation p{font-size:.9rem}.conversation .choices button{font-size:.85rem}}

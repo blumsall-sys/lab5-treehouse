@@ -1,22 +1,22 @@
 {
   "intro": {
-    "speaker": "Your Lab5 host",
-    "text": "Welcome to Lab5. This is where I experiment with interactive worlds, virtual production and creative technology. Want to see what\u2019s in the lab?"
+    "speaker": "Hi I'm Ben, welcome to Lab5.",
+    "text": "This is where I experiment with interactive worlds, virtual production and creative technology. Want to see what's in the lab?"
   },
   "return": {
-    "speaker": "Your Lab5 host",
-    "text": "Good to see you again. What would you like to explore?"
+    "speaker": "Hi I'm Ben, welcome to Lab5.",
+    "text": "This is where I experiment with interactive worlds, virtual production and creative technology. Want to see what's in the lab?"
   },
   "about": {
-    "speaker": "Your Lab5 host",
+    "speaker": "Hi I'm Ben, welcome to Lab5.",
     "text": "Lab5 is a place to explore creative technology through interactive experiences. This canopy lab brings those experiments together in a world you can walk through."
   },
   "made": {
-    "speaker": "Your Lab5 host",
-    "text": "The treehouse is rendered with Gaussian splats: thousands of soft, oriented samples that capture the scene\u2019s appearance. The host and computer are conventional 3D meshes. Separate, simplified geometry gives you solid floors, rails and furniture."
+    "speaker": "Hi I'm Ben, welcome to Lab5.",
+    "text": "This is an interactive 3D environment, created as a place to explore, meet your host and discover what's happening at Lab5."
   },
   "projects": {
-    "speaker": "Your Lab5 host",
+    "speaker": "Hi I'm Ben, welcome to Lab5.",
     "text": "You\u2019re welcome to explore the treehouse. More demos are coming soon. The computer has a link to Ben\u2019s contact page if you\u2019d like to arrange a private demonstration."
   }
 }

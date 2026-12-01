@@ -38,7 +38,7 @@ test('retired panorama demos are replaced by explicit private-demo contact links
 test('dialogue text retains valid punctuation across Windows and web builds',()=>{
  const dialogue=JSON.parse(readFileSync(new URL('../public/content/dialogue.json',import.meta.url),'utf8'));
  for(const node of Object.values(dialogue))assert.ok(!/[\u00e2\u00c3\ufffd]/.test(node.text),node.text);
- assert.ok(dialogue.intro.text.includes('what’s'));
+ assert.match(dialogue.intro.text,/what['\u2019]s/);
 });
 test('interior aisle reaches the far rear windows without the old cross-room barriers',()=>{
  let p=[0,floorAt(0,-13.5,boxes),-13.5];for(let i=0;i<600;i++){move(p,0,-.02,boxes);p[1]=floorAt(p[0],p[2],boxes);}

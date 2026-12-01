@@ -6,6 +6,15 @@ function harness(){
  return {audio,sources,gains,get created(){return created},get requests(){return requests}};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+test('sound opt-in blocks audio loading until enabled and mutes all audio when disabled',async()=>{
+ const h=harness();h.audio.setEnabled(false);await h.audio.unlock();h.audio.effect('click');
+ assert.equal(h.created,0);assert.equal(h.requests,0);
+ h.audio.setEnabled(true);await h.audio.unlock();h.audio.update({outside:true,walking:true});await flush();
+ assert.equal(h.created,1);assert.ok(h.requests>0);
+ h.audio.setEnabled(false);assert.equal(h.audio.master.gain.value,0);
+ assert.equal(h.audio.loops.get('wind').gain.gain.value,0);assert.equal(h.audio.loops.get('footsteps').gain.gain.value,0);
+ h.audio.setEnabled(true);assert.equal(h.audio.master.gain.value,.65);
+});
 test('audio makes no requests and creates no context before a user gesture',()=>{const h=harness();h.audio.update({outside:true,walking:false});assert.equal(h.created,0);assert.equal(h.requests,0)});
 test('outside wind loops, respects ambience off and is silent indoors',async()=>{
  const {audio}=harness();await audio.unlock();audio.update({outside:true,walking:false});await flush();assert.equal(audio.loops.get('wind').source.loop,true);assert.ok(audio.loops.get('wind').gain.gain.value>0);

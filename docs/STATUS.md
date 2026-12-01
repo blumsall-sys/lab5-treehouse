@@ -1,3 +1,9 @@
+# Current branding and optional audio - 2026-12-01
+
+Supplied transparent Lab5 logo cropped to artwork bounds and resized without changing artwork. Bold Manrope headings, regular DM Sans body/buttons, dark blue panels and cyan accents. Level/location HUD retained. Conversation welcome now introduces Ben using the supplied wording; world-made answer stays high-level. Mobile conversation position and alignment rules retained. Sound defaults off, with explicit welcome/header/settings controls and saved preference. User gesture unlock retained; disabled sound does not create an audio context or request audio files. Master mute covers ambience and effects.
+
+Validation: 21 tests pass including new opt-in/mute regression. Production build succeeds. Desktop, 390x844 portrait and 844x390 landscape reviewed; conversation remains scrollable within original bounds; no console warnings/errors in local review. Screenshots: brand-desktop.png, brand-mobile.png. Physical phone audio hardware not tested.
+
 # Current loading optimization
 
 See [LOADING_OPTIMIZATION.md](LOADING_OPTIMIZATION.md) for progressive streaming, protected splat counts, new panorama, mesh compression and device cache behavior. 20 regression tests pass. Published source 3f51341; Actions 46075376134 build/deploy successful. Hosted cold/warm startup 2.406s / 0.859s on the test desktop connection; warm startup had zero scene asset fetches.
