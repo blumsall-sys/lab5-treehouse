@@ -1,3 +1,9 @@
+# Current dialogue reveal - 2026-12-01
+
+All NPC spoken paragraphs use DialogueReveal. Master settings in src/dialogue-reveal.js: enabled, wordIntervalMs (55), maxDurationMs (1800). Each topic animates only on its first view per browser session; the greeting shares one key across intro/return. Text changes invalidate the corresponding seen entry. Seen state uses sessionStorage, with in-memory fallback. Switching topic or leaving dialogue cancels queued animation. Buttons remain enabled. Tap the paragraph to finish immediately; reduced-motion preference bypasses reveal. Hidden layout copy reserves paragraph height; one text node updates via requestAnimationFrame. Full text is provided as the accessible name during the reveal.
+
+24 tests pass, including 10,000-word duration cap, cancellation, repeat visits, reduced motion and tap completion. Production build succeeds. Browser verified first-word-only initial state with all choices enabled, followed by immediate full text when returning to a visited topic; no console warnings/errors. Proof: dialogue-reveal-review.png.
+
 # Current branding and optional audio - 2026-12-01
 
 Supplied transparent Lab5 logo cropped to artwork bounds and resized without changing artwork. Bold Manrope headings, regular DM Sans body/buttons, dark blue panels and cyan accents. Level/location HUD retained. Conversation welcome now introduces Ben using the supplied wording; world-made answer stays high-level. Mobile conversation position and alignment rules retained. Sound defaults off, with explicit welcome/header/settings controls and saved preference. User gesture unlock retained; disabled sound does not create an audio context or request audio files. Master mute covers ambience and effects.

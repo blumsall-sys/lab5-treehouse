@@ -3,11 +3,13 @@ import {prepareAssetCache,clearSceneCache,pruneSceneCache} from './asset-cache.j
 import './style.css';
 import './playtest-fixes.css';
 import './brand.css';
+import {DialogueReveal} from './dialogue-reveal.js';
 import {floorAt,move,targetAt,EYE} from './physics.js';
 import {GameAudio} from './audio.js';
 const $=s=>document.querySelector(s),canvas=$('#world'),panel=$('#panel');
 const base=import.meta.env.BASE_URL,url=p=>base+p;
 const sounds=new GameAudio(url);
+const dialogueReveal=new DialogueReveal();
 let state='LANDING',app,camera,world,dialogue,projects,host,hostClips=[],target,ready=false,loading=false;
 let position=[0,.08,.45],yaw=0,pitch=0,velocity=0,accumulator=0,debug=false;
 let conversationView=null,streamedWorld,runtime;
@@ -25,11 +27,13 @@ document.addEventListener('click',e=>{if(e.target.closest('button,a'))sounds.eff
 document.addEventListener('visibilitychange',()=>sounds.update({outside:ready&&position[2]>-4.4,walking:false,visible:!document.hidden}));
 const coarse=matchMedia('(pointer:coarse)').matches;
 function setState(next){
+ dialogueReveal.stop();
  sounds.setWalking(false);
  if(state==='DIALOGUE'&&next!=='DIALOGUE'&&conversationView){({yaw,pitch}=conversationView);conversationView=null;}
  state=next;document.body.dataset.state=next;keys.clear();touchMove.fill(0);dragPointer=null;if(next!=='EXPLORE')document.exitPointerLock?.();
 }
 function modal(title,body,wide=false,close=true,variant=''){
+ dialogueReveal.stop();
  if(panel.open)panel.close();panel.className=[wide?'wide':'',variant].filter(Boolean).join(' ');
  panel.innerHTML=`${close?'<button class="close" aria-label="Close">×</button>':''}<h2 id="panel-title">${title}</h2>${body}`;
  panel.querySelector('.close')?.addEventListener('click',resume);panel.showModal();
@@ -157,7 +161,7 @@ function talk(node){
  setState('DIALOGUE');frameConversation();playHost(true);let seen=false;try{seen=sessionStorage.getItem('lab5-greeted')==='1';sessionStorage.setItem('lab5-greeted','1')}catch{}
  const d=dialogue[node||(seen?'return':'intro')];
  modal(d.speaker,`<p id="speech"></p><div class="choices"><button data-topic="about">What is Lab5?</button><button data-topic="made">How was this world made?</button><button data-topic="projects">What can I explore?</button><button id="show-projects">Show me the demos</button><button id="leave">I’ll look around</button></div>`,false,true,'conversation');
- $('#speech').textContent=d.text;panel.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>talk(b.dataset.topic));$('#show-projects').onclick=()=>directory();$('#leave').onclick=resume;
+ dialogueReveal.play($('#speech'),node||'greeting',d.text);panel.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>talk(b.dataset.topic));$('#show-projects').onclick=()=>directory();$('#leave').onclick=resume;
 }
 window.addEventListener('resize',frameConversation);
 async function directory(terminal=false){
